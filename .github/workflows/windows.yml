@@ -1,0 +1,68 @@
+name: NexusMC Windows
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Stable Rust
+        run: rustup default stable
+      - name: Test
+        run: cargo test --locked --release
+      - name: Build Windows launcher
+        run: cargo build --locked --release
+      - name: Package
+        shell: pwsh
+        run: |
+          $version=(Get-Content Cargo.toml | Select-String '^version = "([^"]+)"').Matches.Groups[1].Value
+          if ($env:GITHUB_REF_TYPE -eq "tag" -and $env:GITHUB_REF_NAME -ne "v$version") { throw "Release tag mismatch" }
+          Copy-Item target/release/nexusmc.exe NexusMC.exe
+          Copy-Item NexusMC.exe NexusMC-Setup.exe
+          Set-Content NexusMC-Tour.cmd '@start "" "%~dp0NexusMC.exe" --tour' -Encoding ascii
+          Compress-Archive -Path NexusMC.exe,NexusMC-Tour.cmd -DestinationPath NexusMC-Rust.zip
+          Get-FileHash NexusMC.exe,NexusMC-Setup.exe,NexusMC-Rust.zip -Algorithm SHA256 | ForEach-Object {
+            "$($_.Hash)  $(Split-Path $_.Path -Leaf)"
+          } | Set-Content SHA256SUMS.txt -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NexusMC-Windows
+          path: |
+            NexusMC.exe
+            NexusMC-Setup.exe
+            NexusMC-Rust.zip
+            SHA256SUMS.txt
+          if-no-files-found: error
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: NexusMC-Windows
+      - name: Publish Windows release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sed -i 's/\r$//' SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" NexusMC.exe NexusMC-Setup.exe NexusMC-Rust.zip SHA256SUMS.txt \
+            --verify-tag --repo "$GITHUB_REPOSITORY" --title "NexusMC $GITHUB_REF_NAME · Windows x64" \
+            --notes "Скачайте NexusMC-Setup.exe для установки на Windows x64. В NexusMC-Rust.zip также есть запуск обучения. Исходный код доступен в разделе Source code. Сборка выполнена в GitHub Actions."
