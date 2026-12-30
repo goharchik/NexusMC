@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="ru" data-mode="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NexusMC</title>
+<link rel="stylesheet" href="style.css?v=rust2-1" />
+<link rel="stylesheet" href="layout.css?v=rust2-1" />
+<link rel="stylesheet" href="studio.css" />
+<link rel="stylesheet" href="customize.css" />
+<link rel="stylesheet" href="interface.css" />
+<link rel="stylesheet" href="acrylic.css" />
+</head>
+<body>
+
+<!-- Набор иконок (вместо эмодзи) — используется как <svg class="ic"><use href="#i-..."/></svg> -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.5a2 2 0 0 1 2-2h3.6l2 2h7.4a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 12.5h9l1-12.5M10.5 11v5M13.5 11v5"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4.5 19.5h4l10-10-4-4-10 10zM13 7l4 4"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4.5v4.5H15"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M19.5 19.5l-4.2-4.2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></symbol>
+  <symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="M7 14l5-5 5 5"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.5M12 18v2.5M3.5 12H6M18 12h2.5M6 6l1.8 1.8M16.2 16.2L18 18M6 18l1.8-1.8M16.2 7.8L18 6"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M7.5 9.5l3 2.5-3 2.5M12.5 15h4"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15.5V4.5M7.5 9l4.5-4.5L16.5 9M4.5 19.5h15"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4.5v11M7.5 11l4.5 4.5 4.5-4.5M4.5 19.5h15"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5V9H9"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.5 6.5a4 4 0 0 0 5 5l-8.5 8.5a2.1 2.1 0 0 1-3-3L16.5 8.5a4 4 0 0 1-2-2zM14.5 6.5a4 4 0 0 1 4-2.5l-2.5 2.5.5 2 2 .5 2.5-2.5a4 4 0 0 1-2.5 4"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 3.5l7.5 4.2v8.6L12 20.5l-7.5-4.2V7.7zM4.5 7.7L12 12l7.5-4.3M12 12v8.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.4"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></symbol>
+  <symbol id="i-shirt" viewBox="0 0 24 24"><path d="M8.5 4L4 6.5l1.8 4L8 9.5V20h8V9.5l2.2 1 1.8-4L15.5 4c-.5 1.4-1.9 2.2-3.5 2.2S9 5.4 8.5 4z"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 3.5 5.4 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.4-3.5-8.5s1-6 3.5-8.5z"/></symbol>
+</svg>
+
+<dialog id="tourDialog" aria-labelledby="tourTitle" aria-describedby="tourBody">
+  <div id="tourMock" hidden></div>
+  <button type="button" id="tourRing"></button>
+  <article id="tourCard">
+    <header><span class="tour-mark"><svg class="ic"><use href="#i-cube"/></svg></span><strong>Учебный режим</strong><span id="tourStep"></span></header>
+    <div id="tourPath" aria-label="Прогресс обучения"></div>
+    <div aria-live="polite"><h2 id="tourTitle"></h2><p id="tourBody"></p></div>
+    <footer><button id="tourSkip" class="btn btn-ghost btn-sm">Пропустить</button><button id="tourPrev" class="btn btn-ghost btn-sm">Назад</button><button id="tourNext" class="btn btn-accent">Понятно</button></footer>
+  </article>
+</dialog>
+<button id="guiBack" class="btn btn-accent hidden">← К редактору · Esc</button>
+<section id="bootScreen" role="status" aria-live="polite">
+  <div class="boot-panel">
+    <div class="boot-logo"><svg class="ic"><use href="#i-cube"/></svg>NexusMC</div>
+    <h1 id="bootHeading">Подготовка лаунчера</h1>
+    <progress id="bootBar" max="5" value="0"></progress>
+    <ol id="bootChecks"><li>Читаем настройки</li><li>Проверяем папки</li><li>Проверяем сборки и аккаунты</li><li>Проверяем путь Java</li><li>Готовим интерфейс</li></ol>
+    <div id="bootWarnings"></div>
+    <button id="bootClose" class="btn btn-accent hidden">Продолжить</button>
+  </div>
+</section>
+<div id="app" class="app" inert>
+
+  <!-- ================= ВЕРХНЯЯ ПАНЕЛЬ ================= -->
+  <header class="appbar">
+    <div class="brand">
+      <button class="brand-mark" id="devLogo" aria-label="NexusMC"><svg class="ic"><use href="#i-cube"/></svg></button>
+      <span class="brand-title">NexusMC</span>
+    </div>
+
+    <nav class="appnav" id="sectionNav">
+      <button class="appnav-item active" data-view="home"><svg class="ic"><use href="#i-play"/></svg><span>Главная</span></button>
+      <button class="appnav-item" data-view="versions"><svg class="ic"><use href="#i-cube"/></svg><span>Версии</span></button>
+      <button class="appnav-item" data-view="bundles"><svg class="ic"><use href="#i-layers"/></svg><span>Сборки</span></button>
+      <button class="appnav-item" data-view="servers"><svg class="ic"><use href="#i-globe"/></svg><span>Серверы</span></button>
+      <button class="appnav-item" data-view="accounts"><svg class="ic"><use href="#i-user"/></svg><span>Аккаунты</span></button>
+      <button class="appnav-item" data-nav-group="content"><svg class="ic"><use href="#i-grid"/></svg><span>Контент</span></button>
+    </nav>
+
+    <div class="appbar-tools">
+      <button class="tool-btn" id="findAnything" aria-label="Быстрый поиск" title="Поиск по лаунчеру · Ctrl+P"><svg class="ic"><use href="#i-search"/></svg></button>
+      <button class="tool-btn" data-view="downloads" title="Загрузки версий" aria-label="Загрузки версий">
+        <svg class="ic"><use href="#i-download"/></svg><span>Загрузки</span><b id="downloadCount" class="hidden"></b>
+      </button>
+      <button class="tool-btn" data-view="logs" title="Что происходит с игрой прямо сейчас">
+        <svg class="ic"><use href="#i-terminal"/></svg><span>Логи</span>
+      </button>
+      <button class="tool-btn" data-view="settings" title="Настройки лаунчера">
+        <svg class="ic"><use href="#i-gear"/></svg><span>Настройки</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= ОСНОВНАЯ ОБЛАСТЬ ================= -->
+  <main class="main">
+
+    <!-- Подразделы «Контента»: всё, что кладётся в папку версии, в одном месте -->
+    <nav class="subnav hidden" id="contentSubnav">
+      <button class="subnav-item" data-view="store"><svg class="ic"><use href="#i-grid"/></svg>Каталог Modrinth</button>
+      <button class="subnav-item" data-view="quickadd"><svg class="ic"><use href="#i-plus"/></svg>Быстрое добавление</button>
+      <button class="subnav-item" data-view="mods"><svg class="ic"><use href="#i-cube"/></svg>Моды</button>
+      <button class="subnav-item" data-view="resourcepacks"><svg class="ic"><use href="#i-folder"/></svg>Ресурс-паки</button>
+      <button class="subnav-item" data-view="worlds"><svg class="ic"><use href="#i-globe"/></svg>Миры</button>
+      <button class="subnav-item" data-view="shaders"><svg class="ic"><use href="#i-shirt"/></svg>Шейдеры</button>
+      <button class="subnav-item" data-view="datapacks"><svg class="ic"><use href="#i-upload"/></svg>Датапаки</button>
+      <button class="subnav-item" data-view="screenshots"><svg class="ic"><use href="#i-search"/></svg>Скриншоты</button>
+
+    </nav>
+
+    <div class="views">
+
+      <!-- ---------- Играть ---------- -->
+      <section class="view view-home active" id="view-home">
+        <div class="home-banner" id="homeBanner"></div>
+        <div class="home-scrim"></div>
+
+        <div class="home-hero">
+          <div class="home-hero-main">
+            <p class="home-kicker">Minecraft &nbsp; / &nbsp; Java Edition</p>
+            <h1 class="home-title" id="homeVersionTitle">Выберите версию</h1>
+            <p class="home-lead" id="homeVersionLead">Версия и ник стоят внизу. Кнопка «Играть» запускает Minecraft.</p>
+            <div class="home-meta" id="homeVersionMeta"></div>
+            <p id="profileNote" class="hidden"></p>
+            <div class="home-actions" id="homeActions">
+              <button class="btn btn-glass" id="homeProfile">Параметры сборки</button>
+              <button class="btn btn-glass" id="homeWorlds">Миры</button>
+              <button class="btn btn-glass" id="homeModsBtn"><svg class="ic"><use href="#i-cube"/></svg>Моды</button>
+              <button class="btn btn-glass" id="homeOpenFolderBtn"><svg class="ic"><use href="#i-folder"/></svg>Папка</button>
+              <button class="btn btn-glass" id="homeGameOptsBtn"><svg class="ic"><use href="#i-gear"/></svg>Настройки игры</button>
+              <button class="btn btn-glass" id="homeEditVersionBtn"><svg class="ic"><use href="#i-edit"/></svg>О версии</button>
+            </div>
+            <button class="btn btn-accent hidden" id="homeChoose">Выбрать версию</button>
+            <button class="btn btn-accent hidden" id="homeCreateVersionBtn"><svg class="ic"><use href="#i-plus"/></svg>Создать версию</button>
+          </div>
+          <aside id="homeShelf">
+            <header><strong>Мои сборки</strong><button id="shelfAdd" title="Создать сборку" aria-label="Создать сборку">＋</button></header>
+            <div id="shelfItems"></div>
+            <button id="shelfLibrary">Все версии →</button>
+          </aside>
+
+        </div>
+      </section>
+
+      <section class="view" id="view-downloads">
+        <header class="view-head">
+          <div><h1 class="view-title">Загрузки</h1><p class="view-lead">Версии Minecraft, моды и другие файлы</p></div>
+          <button class="btn btn-ghost" id="queueVersions">Все версии</button>
+        </header>
+        <div id="downloadSpeedPanel" class="speed-limit"></div><div id="downloadQueue"></div><section id="unfinishedBox" class="hidden"><h2>Незавершённые установки</h2><div id="unfinishedList"></div></section><div id="recentBox" class="hidden"><header><h2>Недавние загрузки</h2><input class="text-input" id="historyQuery" type="search" placeholder="Найти файл…" aria-label="Поиск по истории"><button class="btn btn-ghost btn-sm" id="clearRecent">Очистить список</button></header><div id="recentList"></div></div>
+        <div id="emptyQueue"><svg class="ic"><use href="#i-download"/></svg>
+          <h2>Нет активных загрузок</h2>
+          <button class="btn btn-accent" id="queueCreate">Новая версия</button>
+        </div>
+      </section>
+
+      <!-- ---------- Версии ---------- -->
+      <section class="view" id="view-bundles">
+        <header class="view-head"><div><h1 class="view-title">Сборки</h1><p class="view-lead">Соберите свою версию или посмотрите, что внутри файла .nexuspack.</p></div>
+        <div class="view-actions"><button class="btn btn-ghost" id="bundleNew">Создать сборку</button><button class="btn btn-accent" id="bundleOpen"><svg class="ic"><use href="#i-folder"/></svg>Открыть файл</button></div></header>
+        <div id="bundleSpace">
+          <aside class="bundle-card">
+            <div class="bundle-overline" id="bundleMode">НОВАЯ СБОРКА</div>
+            <div id="bundleEditor">
+              <label>Исходная версия<select class="select" id="bundleSource"></select></label>
+              <label>Название<input class="text-input" id="bundleName" maxlength="64"></label>
+              <label>Автор<input class="text-input" id="bundleAuthor" maxlength="64" placeholder="Ник, по желанию"></label>
+              <label>Описание<textarea id="bundleDesc" class="text-input" maxlength="800" placeholder="Особенности сборки"></textarea></label>
+              <div id="bundleGroups"></div><button type="button" class="btn btn-ghost btn-sm" id="bundlePickServers">Выбрать серверы</button>
+              <button id="bundleSave" class="btn btn-accent">Сохранить .nexuspack</button>
+            </div>
+            <div id="bundleReview" hidden>
+              <h2 id="bundleTitle"></h2><p id="bundleBy" class="hint"></p><p id="bundleAbout"></p>
+              <p class="hint">Создастся отдельная версия. Minecraft и загрузчик скачаются при установке.</p>
+              <p class="bundle-caution">Моды выполняют код при запуске игры. Добавляйте сборки только от авторов, которым доверяете.</p>
+              <label id="bundleImportLabel" hidden><input type="checkbox" id="bundleImportServers"> Добавить серверы сборки</label>
+              <button class="btn btn-accent" id="bundleAdd">Добавить в версии</button>
+              <button class="btn btn-ghost" id="bundleCancel">Закрыть без установки</button>
+            </div>
+          </aside>
+          <div class="bundle-card"><div class="bundle-overline">СОДЕРЖИМОЕ</div><h2 id="bundleGame"></h2><div id="bundleTotal" class="hint" role="status"></div>
+          <div id="bundleTabs"></div><input class="text-input" id="bundleFind" type="search" placeholder="Поиск по названию…" aria-label="Поиск в сборке">
+          <div id="bundleEntries"></div></div>
+        </div>
+      </section>
+      <section class="view" id="view-versions">
+        <header class="view-head">
+          <div>
+            <h1 class="view-title">Версии</h1>
+            <p class="view-lead">Выберите сборку слева, чтобы открыть её параметры.</p>
+          </div>
+          <div class="view-actions">
+            <button class="btn btn-ghost hidden" id="openBackups"><svg class="ic"><use href="#i-folder"/></svg>Копии миров</button>
+            <button class="btn btn-ghost" id="importClient" hidden>Свой JAR</button>
+            <button class="btn btn-accent" id="addVersionBtn"><svg class="ic"><use href="#i-plus"/></svg>Новая версия</button>
+          </div>
+        </header>
+        <div class="library-tools">
+          <input id="versionSearch" type="search" class="text-input" placeholder="Поиск по названию, версии или загрузчику" aria-label="Поиск версий" title="Ctrl + K">
+          <select id="libraryFilter" class="select" aria-label="Фильтр версий">
+            <option value="all">Все версии</option><option value="favorite">Избранное</option>
+            <option value="ready">Готовы к игре</option><option value="installing">Загружаются</option>
+            <option value="error">Требуют внимания</option>
+          </select>
+          <select id="libraryOrder" class="select" aria-label="Сортировка версий">
+            <option value="favorite">Избранные сверху</option><option value="recent">Недавно играли</option>
+            <option value="name">По названию</option><option value="size">По размеру</option>
+          </select>
+        </div>
+        <p id="noVersionMatch" class="muted hidden">Нет совпадений</p>
+        <div id="versionLibrary"><div class="sheet list" id="versionsList"></div><article id="versionInspector" class="sheet hidden"></article></div>
+      </section>
+
+      <section class="view" id="view-screenshots">
+        <header class="view-head"><div><h1 class="view-title">Скриншоты</h1><p class="view-lead">Снимки из папки выбранной версии Minecraft.</p></div><div class="view-actions"><select class="select" id="screenshotsVersionSelect" aria-label="Версия"></select><button class="btn btn-ghost" id="screenshotsFolderBtn">Открыть папку</button></div></header>
+        <div class="screenshot-grid" id="screenshotsGrid"></div>
+      </section>
+
+      <!-- ---------- Аккаунты ---------- -->
+      <section class="view" id="view-servers">
+        <header class="realm-hero">
+          <div><h1 class="view-title">Серверы</h1><p id="realmStats" aria-live="polite"></p></div>
+          <form id="realmQuick"><input class="text-input" id="realmDirect" placeholder="Адрес сервера или IP:порт" maxlength="255" spellcheck="false" aria-label="Адрес для быстрого входа" required><button class="btn btn-ghost" title="Войти без сохранения">Быстрый вход</button></form>
+          <button class="btn btn-accent" id="serverAddBtn"><svg class="ic"><use href="#i-plus"/></svg>Добавить сервер</button>
+        </header>
+        <div class="realm-layout">
+          <aside id="realmSidebar">
+            <div class="bundle-overline">Версия для игры</div>
+            <input id="realmFindProfile" class="text-input" type="search" placeholder="Найти версию…" aria-label="Найти версию">
+            <div id="realmChoices"></div>
+          </aside>
+          <div class="realm-main">
+        <div class="realm-toolbar">
+          <select class="select" id="realmProfile" aria-label="Версия Minecraft для списка серверов"></select>
+          <input id="realmSearch" type="search" class="text-input" placeholder="Поиск по названию или адресу…" aria-label="Поиск серверов">
+          <select class="select" id="realmFilter" aria-label="Показать серверы"><option value="all">Все серверы</option><option value="star">Избранные</option><option value="online">В сети</option></select>
+          <select class="select" id="realmOrder" aria-label="Сортировка серверов"><option value="pinned">Избранные сверху</option><option value="players">Больше игроков</option><option value="ping">Меньше пинг</option><option value="name">По названию</option></select>
+          <button class="btn btn-ghost" id="serversRefreshBtn" aria-label="Обновить серверы" title="Обновить серверы"><svg class="ic"><use href="#i-refresh"/></svg></button>
+        </div>
+        <p id="realmNotice" class="hint" hidden></p><div id="serverList"></div><button hidden class="btn btn-sm btn-ghost" id="realmRestore">Вернуть скрытые серверы Minecraft</button></div></div>
+      </section>
+      <section class="view" id="view-accounts">
+        <header class="view-head">
+          <div>
+            <h1 class="view-title">Аккаунты</h1>
+            <p class="view-lead">Выберите профиль для игры и настройте его скин.</p>
+          </div>
+          <div class="view-actions">
+            <input class="text-input account-search" id="accountSearch" placeholder="Найти аккаунт…" aria-label="Найти аккаунт" />
+            <select class="select" id="accountSort" aria-label="Сортировка аккаунтов"><option value="selected">Сначала выбранный</option><option value="name">По имени</option><option value="recent">Недавно добавленные</option></select>
+            <button class="btn btn-accent" id="addAccountBtn"><svg class="ic"><use href="#i-plus"/></svg>Новый аккаунт</button>
+          </div>
+        </header>
+        <div class="profile-grid">
+          <aside id="accountsList"></aside>
+          <div id="view-skins">
+            <div id="profileActions"></div>
+            <div class="skin-layout">
+          <div class="skin-preview-card">
+            <div class="skin-stage"><div class="studio-top"><div id="skinColors"><button data-color="violet" aria-label="Лавандовый"></button><button data-color="ocean" aria-label="Океан"></button><button data-color="sun" aria-label="Закат"></button><button data-color="graphite" aria-label="Графит"></button></div><button id="centerSkin" title="Сбросить ракурс" aria-label="Сбросить ракурс"><svg class="ic"><use href="#i-reset"/></svg></button></div>
+            <canvas id="skinCanvas" width="360" height="460"></canvas>
+            <div class="skin-stage-empty hidden" id="skinStageEmpty">Сначала создайте аккаунт</div>
+            <div class="segmented" id="skinAnimChips">
+              <button class="chip active" data-anim="idle">Стоит</button>
+              <button class="chip" data-anim="walk">Идёт</button>
+              <button class="chip" data-anim="run">Бежит</button>
+              <button class="chip" data-anim="wave">Машет</button>
+            </div>
+            <div class="skin-camera-tools"><label><span>Масштаб</span><input id="skinZoom" type="range" min="60" max="140" value="100" aria-label="Масштаб модели" /></label><label class="skin-rotate-toggle"><input id="skinRotate" type="checkbox" checked /><span>Автовращение</span></label></div>
+            </div>
+          </div>
+
+          <div class="skin-side">
+            <div class="outfit-title"><div id="skinTexturePreview"></div><div><span id="skinAccountBadge">СКИН</span><h3 id="skinCurrentLabel">Стандартный скин</h3></div></div>
+            <div id="skinAngles" aria-label="Ракурс модели"><button data-angle="0">Спереди</button><button data-angle="90">Сбоку</button><button data-angle="180">Сзади</button></div>
+            <div class="skin-buttons">
+              <button class="btn btn-accent skin-online" id="skinOnlineBtn"><svg class="ic"><use href="#i-globe"/></svg>Галерея скинов</button>
+              <button class="btn btn-ghost" id="skinUploadBtn"><svg class="ic"><use href="#i-upload"/></svg>Загрузить PNG</button>
+              <button class="btn btn-ghost" id="skinExport"><svg class="ic"><use href="#i-download"/></svg>Сохранить PNG</button>
+            </div><div class="outfit-notes"><span>64×64 или 64×32 · до 4 МБ</span><button class="btn btn-sm btn-ghost" id="skinResetBtn">Вернуть стандартный</button></div>
+            <div id="skinIssue" role="alert" hidden></div><p id="skinCurrentHint" class="hint"></p><p class="hint skin-local">Скин виден только вам и обновится при следующем запуске игры.</p>
+          </div>
+        </div>
+        </div></div>
+      </section>
+
+      <!-- ---------- Контент: каталог Modrinth ---------- -->
+      <section class="view view-store" id="view-store">
+        <div class="st-wrap">
+          <header class="st-hero">
+            <div class="st-hero-text">
+              <h1 class="view-title">Modrinth</h1>
+              <p class="view-lead">Ищите моды, ресурс-паки и шейдеры. Установка в один клик — лаунчер сам подберёт файл под вашу версию и добавит нужные зависимости.</p>
+            </div>
+            <div class="st-hero-target">
+              <label class="select-label" for="storeVersionSelect">Установить в</label>
+              <select class="select" id="storeVersionSelect"></select>
+              <div class="st-context" id="storeContext"></div>
+            </div>
+          </header>
+
+          <div class="st-controls">
+            <div class="segmented" id="storeKindTabs">
+              <button class="chip active" data-kind="mods">Моды</button>
+              <button class="chip" data-kind="resourcepacks">Ресурс-паки</button>
+              <button class="chip" data-kind="shaderpacks">Шейдеры</button>
+            </div>
+            <div class="st-search"><svg class="ic"><use href="#i-search"/></svg><input type="text" class="text-input" id="storeQuery" placeholder="Найти мод…" autocomplete="off" /></div>
+            <button class="btn btn-ghost" id="storeFilterBtn" aria-controls="storeFilters" aria-expanded="false">Фильтры</button>
+            <button class="btn btn-ghost" id="storeFavToggle">Избранное</button>
+            <button class="btn btn-icon" id="storeFolderBtn" title="Открыть папку"><svg class="ic"><use href="#i-folder"/></svg></button>
+          </div>
+          <div id="storeFilters" hidden><div class="store-options">
+            <select class="select" id="storeSort" aria-label="Сортировка">
+              <option value="relevance">По релевантности</option>
+              <option value="downloads">По скачиваниям</option>
+              <option value="follows">По подписчикам</option>
+              <option value="newest">Сначала новые</option>
+              <option value="updated">По обновлению</option>
+            </select>
+            <label class="toggle-row st-compat" title="Показывать только то, что есть под версию игры и загрузчик выбранной версии"><input type="checkbox" id="storeCompat" checked /><span>Только совместимые</span></label>
+            <button id="storeReset" class="btn btn-ghost btn-sm">Сбросить</button></div>
+          <div class="chip-row st-cats" id="storeCategories"></div>
+          </div>
+          <div class="st-count muted" id="storeCount"></div>
+        </div>
+        <div class="st-scroll" id="storeScroll">
+          <div class="st-grid" id="storeGrid"></div>
+          <div class="st-more"><button class="btn btn-ghost hidden" id="storeMore">Показать ещё</button></div>
+        </div>
+      </section>
+
+      <!-- ---------- Контент: настройки игры ---------- -->
+      
+
+      <!-- ---------- Контент: быстрое добавление ---------- -->
+      <section class="view" id="view-quickadd">
+        <header class="view-head">
+          <div>
+            <h1 class="view-title">Быстрое добавление</h1>
+            <p class="view-lead">Выберите версию и что добавить — файлом с компьютера или поиском в Modrinth.</p>
+          </div>
+          <div class="view-actions">
+            <label class="select-label" for="quickaddVersionSelect">Версия</label>
+            <select class="select" id="quickaddVersionSelect"></select>
+          </div>
+        </header>
+
+        <div class="quickadd-bar">
+          <div class="segmented" id="quickaddKindChips">
+            <button class="chip active" data-kind="mods">Моды</button>
+            <button class="chip" data-kind="resourcepacks">Ресурс-паки</button>
+            <button class="chip" data-kind="shaderpacks">Шейдеры</button>
+          </div>
+          <div class="view-actions">
+            <button class="btn btn-icon" id="quickaddRefreshBtn" title="Обновить список"><svg class="ic"><use href="#i-refresh"/></svg></button>
+            <button class="btn btn-icon" id="quickaddFolderBtn" title="Открыть папку"><svg class="ic"><use href="#i-folder"/></svg></button>
+            <button class="btn btn-ghost" id="quickaddBrowseBtn"><svg class="ic"><use href="#i-search"/></svg>Найти в Modrinth</button>
+            <button class="btn btn-accent" id="quickaddAddBtn"><svg class="ic"><use href="#i-plus"/></svg>Добавить файлы</button>
+          </div>
+        </div>
+        <div class="sheet content-list" id="quickaddList"></div>
+      </section>
+
+      <!-- ---------- Контент: моды ---------- -->
+      <section class="view" id="view-mods">
+        <header class="view-head">
+          <h1 class="view-title">Моды</h1>
+          <div class="view-actions">
+            <select class="select" id="modsVersionSelect" title="Версия"></select>
+            <button class="btn btn-icon" id="modsRefreshBtn" title="Обновить список"><svg class="ic"><use href="#i-refresh"/></svg></button>
+            <button class="btn btn-icon" id="modsOpenFolderBtn" title="Открыть папку"><svg class="ic"><use href="#i-folder"/></svg></button>
+            <button class="btn btn-ghost" id="modsBrowseBtn"><svg class="ic"><use href="#i-search"/></svg>Найти в Modrinth</button>
+            <button class="btn btn-accent" id="modsAddBtn"><svg class="ic"><use href="#i-plus"/></svg>Добавить</button>
+          </div>
+        </header>
+        <div class="deps-notice hidden" id="modsDepsNotice"></div>
+        <div id="modTools" class="cl-toolbar hidden">
+          <select class="select" id="modFilter" aria-label="Статус мода"><option value="all">Все моды</option><option value="on">Включены</option><option value="off">Выключены</option><option value="update">Есть обновления</option></select>
+          <select class="select" id="modOrder" aria-label="Сортировка модов"><option value="name">По названию</option><option value="size">По размеру</option><option value="enabled">Сначала включённые</option></select>
+          <button id="saveSet" class="btn btn-ghost btn-sm">Сохранить набор</button>
+          <select id="modSet" class="select" aria-label="Наборы модов"></select>
+          <button id="applySet" class="btn btn-accent btn-sm">Применить</button>
+          <button id="removeSet" class="btn btn-ghost btn-sm">Забыть набор</button>
+          <button id="modProfile" class="btn btn-ghost btn-sm">Параметры сборки</button>
+          <span class="hint" id="modStats"></span></div>
+        <div class="sheet content-list" id="modsList"></div>
+      </section>
+
+      <!-- ---------- Контент: ресурс-паки ---------- -->
+      <section class="view" id="view-resourcepacks">
+        <header class="view-head">
+          <h1 class="view-title">Ресурс-паки</h1>
+          <div class="view-actions">
+            <select class="select" id="rpVersionSelect" title="Версия"></select>
+            <button class="btn btn-icon" id="rpRefreshBtn" title="Обновить список"><svg class="ic"><use href="#i-refresh"/></svg></button>
+            <button class="btn btn-icon" id="rpOpenFolderBtn" title="Открыть папку"><svg class="ic"><use href="#i-folder"/></svg></button>
+            <button class="btn btn-ghost" id="rpBrowseBtn"><svg class="ic"><use href="#i-search"/></svg>Найти в Modrinth</button>
+            <button class="btn btn-accent" id="rpAddBtn"><svg class="ic"><use href="#i-plus"/></svg>Добавить</button>
+          </div>
+        </header>
+        <div class="sheet content-list" id="rpList"></div>
+      </section>
+
+      <!-- ---------- Контент: миры ---------- -->
+      <section class="view" id="view-worlds">
+        <header class="view-head">
+          <h1 class="view-title">Миры</h1>
+          <div class="view-actions">
+            <select class="select" id="worldsVersionSelect" title="Версия"></select>
+            <button class="btn btn-icon" id="worldsRefreshBtn" title="Обновить список"><svg class="ic"><use href="#i-refresh"/></svg></button>
+            <button class="btn btn-icon" id="worldsOpenFolderBtn" title="Открыть папку"><svg class="ic"><use href="#i-folder"/></svg></button>
+            <button class="btn btn-accent" id="worldsAddBtn"><svg class="ic"><use href="#i-plus"/></svg>Добавить</button>
+          </div>
+        </header>
+        <div class="sheet content-list" id="worldsList"></div>
+      </section>
+
+      <!-- ---------- Контент: шейдеры ---------- -->
+      <section class="view" id="view-shaders">
+        <header class="view-head">
+          <h1 class="view-title">Шейдеры</h1>
+          <div class="view-actions">
+            <select class="select" id="shadersVersionSelect" title="Версия"></select>
+            <button class="btn btn-icon" id="shadersRefreshBtn" title="Обновить список"><svg class="ic"><use href="#i-refresh"/></svg></button>
+            <button class="btn btn-icon" id="shadersOpenFolderBtn" title="Открыть папку"><svg class="ic"><use href="#i-folder"/></svg></button>
+            <button class="btn btn-ghost" id="shadersBrowseBtn"><svg class="ic"><use href="#i-search"/></svg>Найти в Modrinth</button>
+            <button class="btn btn-accent" id="shadersAddBtn"><svg class="ic"><use href="#i-plus"/></svg>Добавить</button>
+          </div>
+        </header>
+        <div class="deps-notice hidden" id="shadersDepsNotice"></div>
+        <div class="sheet content-list" id="shadersList"></div>
+      </section>
+
+      <!-- ---------- Контент: датапаки (ставятся в конкретный мир) ---------- -->
+      <section class="view" id="view-datapacks">
+        <header class="view-head">
+          <div>
+            <h1 class="view-title">Датапаки</h1>
+            <p class="view-lead">Датапак ставится в конкретный мир — выберите версию и мир.</p>
+          </div>
+          <div class="view-actions">
+            <select class="select" id="datapacksVersionSelect" title="Версия"></select>
+          </div>
+        </header>
+        <div class="world-picker" id="datapacksWorldPicker"></div>
+        <div class="quickadd-bar">
+          <div class="world-current" id="datapacksWorldCurrent"></div>
+          <div class="view-actions">
+            <button class="btn btn-icon" id="datapacksRefreshBtn" title="Обновить список"><svg class="ic"><use href="#i-refresh"/></svg></button>
+            <button class="btn btn-icon" id="datapacksOpenFolderBtn" title="Открыть папку датапаков мира"><svg class="ic"><use href="#i-folder"/></svg></button>
+            <button class="btn btn-ghost" id="datapacksBrowseBtn"><svg class="ic"><use href="#i-search"/></svg>Найти в Modrinth</button>
+            <button class="btn btn-accent" id="datapacksAddBtn"><svg class="ic"><use href="#i-plus"/></svg>Добавить</button>
+          </div>
+        </div>
+        <div class="sheet content-list" id="datapacksList"></div>
+      </section>
+
+      <!-- ---------- Логи ---------- -->
+      <section class="view view-logs" id="view-logs">
+        <header class="view-head">
+          <div>
+            <h1 class="view-title">Логи</h1>
+            <p class="view-lead">Вывод игры в реальном времени: зелёным — обычные сообщения, жёлтым — предупреждения, красным — ошибки.</p>
+          </div>
+          <div class="view-actions">
+            <button class="btn btn-ghost" id="openLogConsoleBtn" title="Отдельное окно с логом, обновляется вживую"><svg class="ic"><use href="#i-terminal"/></svg>Открыть в консоли</button>
+            <button class="btn btn-ghost" id="saveLogsBtn"><svg class="ic"><use href="#i-download"/></svg>Сохранить в .txt</button>
+            <button class="btn btn-ghost" id="clearLogsBtn">Очистить</button>
+          </div>
+        </header>
+        <div class="log-console" id="logConsole"></div>
+      </section>
+
+      <!-- ---------- Настройки ---------- -->
+      <section class="view" id="view-settings">
+        <header class="view-head"><div><h1 class="view-title">Настройки</h1><p class="view-lead">Настройки лаунчера сохраняются автоматически.</p></div><input id="settingsSearch" class="text-input" type="search" placeholder="Поиск по настройкам" aria-label="Поиск по настройкам"></header>
+
+        <div class="settings-layout">
+          <nav class="settings-tabs" id="settingsTabs" aria-label="Категории настроек">
+            <button class="settings-tab active" data-tab="general">Общие</button>
+            <button class="settings-tab" data-tab="gui">Интерфейс</button>
+            <button class="settings-tab" data-tab="appearance">Внешний вид</button>
+            <button class="settings-tab" data-tab="minecraft">Minecraft</button>
+            <button class="settings-tab" data-tab="game">Запуск игры</button>
+            <button class="settings-tab" data-tab="smoothness">Плавность</button>
+            <button class="settings-tab" data-tab="optimization">Производительность</button>
+            <button class="settings-tab" data-tab="updates">Обновления</button>
+            <button class="settings-tab" data-tab="data">Java и файлы</button>
+            <button class="settings-tab" id="devTab" data-tab="developer" hidden>Разработчик</button>
+            <button class="btn btn-ghost btn-sm" id="tourFromSettings">Пройти обучение</button>
+          </nav>
+
+          <div class="settings-panel"><div id="settingsHeading"></div><button id="goSearchLink" class="btn btn-ghost hidden"></button><div id="settingsNothing" class="hidden muted">Совпадений нет. Попробуйте «память» или «фон».</div>
+
+            <div class="settings-tab-page" id="settingsTab-minecraft"><div id="mcSettings">
+        <header class="view-head">
+          <div>
+            <h2>Параметры Minecraft</h2>
+            <p class="view-lead">Выберите сборку и нажмите «Сохранить настройки» после изменений. Они применятся при следующем запуске.</p>
+          </div>
+          <div class="view-actions">
+            <label class="select-label" for="goVersionSelect">Версия</label>
+            <select class="select" id="goVersionSelect"></select>
+            <button class="btn btn-ghost" id="goOpenFileBtn" title="Открыть файл options.txt"><svg class="ic"><use href="#i-folder"/></svg>options.txt</button>
+          </div>
+        </header>
+        <div class="notice info go-notice hidden" id="goNotice"></div>
+        <div class="go-groups" id="goGroups"></div>
+        <div class="go-savebar hidden" id="goSaveBar">
+          <span id="goDirtyCount"></span>
+          <div class="go-savebar-actions">
+            <button class="btn btn-ghost" id="goResetBtn">Отменить</button>
+            <button class="btn btn-accent" id="goSaveBtn">Сохранить настройки</button>
+          </div>
+        </div>
+      </div></div>
+<!-- ---------- Общие ---------- -->
+            <div class="settings-tab-page active" id="settingsTab-general">
+              <div class="settings-block"><label class="field-col"><span class="settings-label">При открытии лаунчера</span>
+                <select id="startPage" class="select"><option value="home">Главная</option><option value="last">Последний раздел</option></select></label>
+                <p class="hint">Ctrl+P открывает поиск по версиям, настройкам и разделам.</p>
+                <label class="toggle-row"><input id="rememberSort" type="checkbox"><span>Запоминать сортировку версий</span></label>
+                <label class="toggle-row"><input id="newAlerts" type="checkbox"><span>Сообщать о новых версиях Minecraft</span></label>
+              </div>
+              <div class="settings-block"><div class="settings-label">Уведомления Windows</div>
+                <label class="toggle-row"><input id="notifyVersions" type="checkbox"><span>Версия готова к игре</span></label>
+                <label class="toggle-row"><input id="notifyContent" type="checkbox"><span>Моды и другой контент скачаны</span></label>
+                <label class="toggle-row"><input id="notifyErrors" type="checkbox"><span>Ошибки установки, запуска и сбои игры</span></label>
+                <button class="btn btn-ghost btn-sm" id="testNotification">Проверить уведомления</button>
+                <p class="hint">Если баннер не появился, проверьте центр уведомлений и режим «Не беспокоить» в Windows.</p>
+              </div>
+              <div class="settings-block"><div class="settings-label">История загрузок</div>
+                <label class="toggle-row"><input id="keepHistory" type="checkbox"><span>Сохранять историю после закрытия</span></label>
+                <label class="field-col"><span>Количество записей</span><select id="historyLimit" class="select"><option>10</option><option>20</option><option>50</option><option>100</option></select></label>
+                <p class="hint">История хранится на этом компьютере. Очистка списка не удаляет файлы.</p></div>
+              <div class="settings-block">
+                <div class="settings-label">Папка с версиями</div>
+                <div class="path-row">
+                  <input type="text" class="text-input" id="gameDirInput" readonly />
+                  <button class="btn btn-ghost" id="gameDirBrowse">Выбрать…</button>
+                </div>
+              </div>
+
+              <div class="settings-block">
+                <label class="toggle-row">
+                  <input type="checkbox" id="closeOnLaunchChk" />
+                  <span>Сворачивать лаунчер, когда игра запущена</span>
+                </label>
+                <label class="toggle-row">
+                  <input type="checkbox" id="confirmDeleteChk" checked />
+                  <span>Спрашивать перед удалением</span>
+                </label>
+              </div>
+
+              <div class="settings-block"><label class="toggle-row"><input type="checkbox" id="discordEnabled"><span>Показывать статус игры в Discord</span></label><label class="toggle-row"><input type="checkbox" id="cinemaEnabled"><span>Показывать этапы запуска Minecraft</span></label></div><div class="settings-block"><div class="settings-label">Диагностика запуска</div><button id="runChecks" class="btn btn-ghost">Проверить ещё раз</button></div></div>
+            <div class="settings-tab-page" id="settingsTab-updates">
+              <div class="settings-block"><div class="settings-label">Установленная версия</div>
+              <div class="release-title">NexusMC <span id="appVersion"></span> <b id="releaseBadge"></b></div>
+              <p class="hint" id="releaseDetail"></p></div>
+              <div class="settings-block"><div class="settings-label">Обновления лаунчера</div>
+<label class="toggle-row"><input type="checkbox" id="autoLauncher"><span>Проверять и скачивать при запуске</span></label>
+<p id="updateStatus" role="status" class="hint">Проверить наличие новой версии лаунчера</p>
+<div class="data-actions"><button class="btn btn-ghost btn-sm" id="checkLauncherUpdate">Проверить</button><button class="btn btn-accent btn-sm hidden" id="installLauncherUpdate">Обновить</button></div></div>
+              <div class="settings-block release-notes"><div class="settings-label">История выпусков</div><div id="releaseHistory"></div></div>
+            </div>
+
+            <div class="settings-tab-page" id="settingsTab-gui">
+              <div class="settings-block gui-header">
+                <div><div class="settings-label">Оформление лаунчера</div><p class="hint">Изменения применяются сразу. Ctrl + Alt + U открывает этот редактор.</p></div>
+                <div class="gui-buttons"><button id="guiUndo" class="btn btn-ghost btn-sm" disabled>Отменить</button><button id="guiReset" class="btn btn-ghost btn-sm">Сбросить</button><button id="guiPreview" class="btn btn-accent btn-sm">На главную ↗</button></div>
+                <div id="guiPresets"></div>
+              </div>
+              <div class="settings-block"><div class="settings-label">Навигация и запуск</div><div id="guiLayout"></div></div>
+              <div class="settings-block"><div class="settings-label">Цвет и типографика</div><div id="guiStyle"></div></div>
+              <div class="settings-block"><div class="settings-label">Главная страница</div><div id="guiHome"></div></div>
+              <div class="settings-block"><div class="settings-label">Быстрые действия на главной</div><p class="hint">Отметьте нужные кнопки. Перетаскивайте строки или меняйте порядок стрелками.</p><div id="guiActions"></div></div>
+              <div class="settings-block"><div class="settings-label">Порядок разделов</div><div id="guiTabs"></div></div>
+              <div class="settings-block"><div class="settings-label">Мои оформления</div><p class="hint">Сохраняются расположение, цвета, шрифты и кнопки. Обои остаются общими.</p>
+                <form id="guiSave"><input class="text-input" id="guiName" maxlength="35" placeholder="Название оформления" required><button class="btn btn-accent btn-sm">Сохранить</button></form>
+                <div id="guiSaved"></div>
+              </div>
+            </div>
+
+            <!-- ---------- Внешний вид ---------- -->
+            <div class="settings-tab-page" id="settingsTab-appearance">
+              <div class="settings-block"><label class="field-col"><span class="settings-label">Фон главной страницы</span><select id="wallMode" class="select"><option value="auto">По времени · день с 07 до 19</option><option value="day">Дневной</option><option value="night">Ночной</option><option value="theme">Вместе с темой</option></select></label><p class="hint">Если выбрано одно фото, оно используется в обоих режимах.</p></div>
+              <div class="settings-block"><div class="settings-label">Палитра</div><div id="palettes"></div></div><div class="settings-block settings-option-grid">
+                <label class="field-col"><span class="settings-label">Режим оформления</span>
+                  <select class="select full-width" id="themeSelect"><option value="dark">Тёмный</option><option value="light">Светлый</option><option value="system">Как в Windows</option></select>
+                </label>
+                <label class="field-col"><span class="settings-label">Цвет акцента</span>
+                  <span class="accent-picker-row"><input type="color" id="accentColorInput" value="#FF8A3D" /><span>Цвет кнопок, выделения и индикаторов</span><button class="btn btn-ghost btn-sm" id="accentResetBtn">Сбросить</button></span>
+                </label>
+              </div>
+
+              <div class="settings-block">
+                <div class="settings-label">Скругление углов: <span id="radiusValue">10</span> px</div>
+                <input type="range" id="radiusSlider" min="0" max="24" step="2" value="10" class="slider" />
+              </div>
+
+              <div class="settings-block">
+                <div class="settings-label">Плотность списков</div>
+                <div class="segmented" id="densityChips">
+                  <button class="chip active" data-density="comfortable">Просторно</button>
+                  <button class="chip" data-density="compact">Компактно</button>
+                </div>
+              </div>
+
+              <div class="settings-block">
+                <label class="toggle-row">
+                  <input type="checkbox" id="animationsChk" checked />
+                  <span>Анимации интерфейса</span>
+                </label>
+              </div>
+              <div class="settings-block">
+                <div class="settings-label">Фон лаунчера</div>
+                <div class="settings-row">
+                  <button class="btn btn-ghost" id="wallpaperDayBtn">Фото для дня</button>
+                  <button class="btn btn-ghost" id="wallpaperNightBtn">Фото для ночи</button>
+                  <button class="btn btn-ghost" id="wallpaperResetBtn">Сбросить фото</button>
+                </div>
+                <label class="toggle-row"><input id="gradientBgChk" type="checkbox" /><span>Переливающийся градиент</span></label>
+                <p class="hint">Изображение используется как фон домашнего экрана. Выберите любое изображение на компьютере.</p>
+              </div>
+
+            </div>
+
+            <!-- ---------- Игра ---------- -->
+            <div class="settings-tab-page" id="settingsTab-game">
+              <div class="settings-block">
+                <div class="settings-label">Память для новых версий: <span id="defaultRamValue">4096</span> МБ</div>
+                <input type="range" id="defaultRamSlider" min="1024" max="16384" step="512" value="4096" class="slider" />
+                <p class="hint">Это значение подставляется при создании версии и меняется отдельно для каждой версии.</p>
+              </div>
+              <div class="settings-block">
+                <label class="field-col"><span class="settings-label">Разрешение по умолчанию</span>
+                  <select class="select" id="defaultResolutionSelect">
+                    <option value="">Размер Minecraft по умолчанию</option>
+                    <option value="1280x720">1280 × 720</option><option value="1600x900">1600 × 900</option>
+                    <option value="1920x1080">1920 × 1080</option><option value="2560x1440">2560 × 1440</option>
+                  </select>
+                </label>
+                <p class="hint">Новые версии будут запускаться в выбранном размере. Размер можно поменять у конкретной версии.</p>
+              </div>
+              <div class="settings-block">
+                <label class="toggle-row"><input type="checkbox" id="checkUpdateSettingsChk" checked /><span>Проверять и докачивать файлы перед запуском</span></label>
+              </div>
+            </div>
+
+            <div class="settings-tab-page" id="settingsTab-smoothness">
+              <div class="settings-block">
+                <label class="field-col"><span class="settings-label">Режим интерфейса</span>
+                <select class="select" id="frameMode"><option value="auto">Автоматически</option><option value="lite">Для слабых устройств</option><option value="full">Все эффекты</option></select></label>
+                <p class="hint">В лёгком режиме лаунчер отключает размытие, анимации и тени. Цвета и расположение кнопок сохраняются.</p>
+                <label class="field-col" id="frameThresholdRow"><span class="settings-label">Порог включения</span>
+                <select class="select" id="frameThreshold"><option value="20">20 FPS</option><option value="30">30 FPS</option><option value="40">40 FPS</option><option value="50">50 FPS</option></select></label>
+                <p class="hint" id="frameAutoHint">Если FPS ниже порога три секунды подряд, лёгкий режим включится до перезапуска или повторной проверки.</p>
+                <label class="toggle-row"><input id="frameDuringGame" type="checkbox"><span>Облегчать лаунчер во время игры</span></label>
+              </div>
+              <div class="settings-block">
+                <div class="settings-label">Плавность лаунчера</div>
+                <div class="frame-reading"><strong id="frameValue">—</strong> FPS</div>
+                <div id="frameStatus" role="status"></div>
+                <p class="hint">Измеряется частота кадров интерфейса при работе с лаунчером. FPS самого Minecraft не измеряется.</p>
+                <button class="btn btn-ghost" id="frameRetry">Проверить заново</button>
+              </div>
+            </div>
+            <div class="settings-tab-page" id="settingsTab-optimization">
+<div class="settings-block speed-limit" id="speedSettings"></div>
+              <div class="settings-block"><div class="settings-label">Одновременные загрузки файлов Minecraft</div><select class="select" id="downloadThreads"><option value="1">1 · Экономно</option><option value="2">2 · Умеренно</option><option value="4">4 · Стандартно</option><option value="6">6 · Быстро</option><option value="8">8 · Максимум</option></select><p class="hint">Используется со следующей загрузки. Уменьшите число, если связь нестабильна.</p></div><div class="settings-block optimization-setting">
+                <label class="toggle-row"><input type="checkbox" id="fastLaunchChk" checked><span>Быстрая проверка ресурсов при запуске</span></label>
+                <p class="hint">Повторно проверяем содержимое изменённых ресурсов. Клиент и библиотеки проверяются полностью. Для полной проверки ресурсов используйте восстановление версии.</p>
+                <label class="toggle-row"><input type="checkbox" id="smoothGameChk" checked /><span>Сглаживать фризы в игре</span></label>
+                <div class="optimization-tip">Включает щадящие настройки Java, чтобы очистка памяти реже останавливала игру. Не влияет на сеть, нехватку ресурсов компьютера или производительность модов и шейдеров.</div>
+              </div>
+            </div>
+
+            <!-- ---------- Данные ---------- -->
+            <div class="settings-tab-page" id="settingsTab-developer" hidden>
+              <div class="settings-block data-wide">
+                <div class="data-actions"><strong>Режим разработчика</strong><span id="devClock"></span><button class="btn btn-sm btn-ghost" id="devStop">Выключить режим</button></div>
+                <p class="hint">Доступ на 30 минут или до закрытия лаунчера. Для повторного входа нажмите значок NexusMC пять раз. Сохранённый прокси и добавленные версии останутся.</p>
+              </div>
+              <div class="settings-block data-wide">
+                <label class="toggle-row"><input type="checkbox" id="devImports"><span>Разрешить добавление своего клиента</span></label>
+                <p class="hint">В разделе «Версии» выберите установленную сборку с нужной версией Minecraft и нажмите «Свой JAR». Новый профиль использует библиотеки Vanilla и отдельную папку.</p>
+              </div>
+              <div class="settings-block data-wide">
+                <label class="settings-label" for="gameProxy">SOCKS5 для Java в Minecraft</label>
+                <div class="data-actions"><input class="input" id="gameProxy" placeholder="127.0.0.1:1080" autocomplete="off" spellcheck="false"><button class="btn btn-sm btn-accent" id="proxySave">Сохранить</button><button class="btn btn-sm btn-ghost" id="proxyOff">Отключить</button></div>
+                <p class="hint" id="proxyStatus" role="status"></p>
+                <p class="hint">Ваш сервер без авторизации. Для всех сборок со следующего запуска. Только для подключений через сокеты Java. Игра и моды могут подключаться напрямую.</p>
+              </div>
+            </div>
+            <div class="settings-tab-page" id="settingsTab-data">
+              <div class="settings-block data-wide">
+                <div class="settings-label">Java для сборки</div>
+                <div class="data-actions"><select id="dataProfile" class="select" aria-label="Сборка для проверки Java"></select><button class="btn btn-ghost btn-sm" id="dataProfileFolder">Папка сборки</button></div>
+                <p id="javaAdvice" aria-live="polite"></p>
+                <div class="data-actions"><button class="btn btn-accent btn-sm" id="dataGetJava">Скачать Java</button><button class="btn btn-ghost btn-sm" id="dataAuto">Вернуть автовыбор</button><button class="btn btn-ghost btn-sm" id="dataBackup">Сохранить миры</button></div>
+              </div>
+              <div class="settings-block data-wide">
+                <div class="data-actions"><div class="settings-label">Место на диске</div><button class="btn btn-ghost btn-sm" id="dataScan">Проверить размер</button></div>
+                <p id="dataSummary" class="hint" aria-live="polite">Покажет размер и число файлов в каждой папке. Ничего не удаляет.</p>
+                <div id="dataUsage"></div>
+              </div>
+              <div class="settings-block data-wide">
+                <div class="settings-label">Установленная Java</div>
+                <div id="javaStorageList" class="sheet list"></div>
+                <button class="btn btn-ghost" id="javaStorageRefresh">Обновить список</button>
+              </div>
+              <div class="settings-block">
+                <div class="settings-label">Папки и обслуживание</div>
+                <div class="data-actions">
+                  <button class="btn btn-ghost" data-folder="logs">Журналы</button>
+                  <button class="btn btn-ghost" data-folder="runtimes">Папка Java</button>
+                  <button class="btn btn-ghost" data-folder="backups">Копии миров</button>
+                  <button class="btn btn-ghost" data-folder="instances">Все сборки</button>
+                  <button class="btn btn-ghost" id="clearCacheBtn">Очистить кэш</button>
+                  <button class="btn btn-ghost" id="openLauncherFolderBtn"><svg class="ic"><use href="#i-folder"/></svg>Папка лаунчера</button>
+                </div>
+              </div>
+
+              <div class="settings-block danger-zone">
+                <div class="settings-label">Удалить всё</div>
+                <p class="hint">Сотрёт все версии, аккаунты, скины, настройки и скачанную Java. Отменить нельзя.</p>
+                <button class="btn btn-danger" id="wipeAllDataBtn">Удалить все данные</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ================= ПАНЕЛЬ ЗАПУСКА (видна на любом экране) ================= -->
+  <footer class="dock">
+    <button class="dock-picker" id="versionPickerBtn" title="Сменить версию">
+      <span class="dock-thumb" id="dockVersionThumb"></span>
+      <span class="dock-picker-text">
+        <span class="dock-picker-value" id="versionPickerLabel">Версия не выбрана</span>
+        <span class="dock-picker-sub" id="versionPickerSub"></span>
+      </span>
+      <span class="picker-warn hidden" id="versionWarnIcon">!</span>
+      <svg class="ic dock-chevron"><use href="#i-chevron-up"/></svg>
+    </button>
+
+    <button class="dock-picker" id="accountPickerBtn" title="Сменить аккаунт">
+      <span class="dock-face" id="dockAccountFace"></span>
+      <span class="dock-picker-text">
+        <span class="dock-picker-value" id="accountPickerLabel">Аккаунт не выбран</span>
+        <span class="dock-picker-sub" id="accountPickerSub"></span>
+      </span>
+      <svg class="ic dock-chevron"><use href="#i-chevron-up"/></svg>
+    </button>
+
+    <div class="dock-status">
+      <button id="gameListBtn" class="btn btn-ghost btn-sm hidden" type="button"></button>
+      <label class="toggle-row" title="Перед запуском проверить файлы версии и докачать пропавшие или повреждённые">
+        <input type="checkbox" id="updateClientChk" checked />
+        <span>Обновлять клиент перед запуском</span>
+      </label>
+      <div class="play-status" id="playStatus"></div>
+      <div class="install-progress-home hidden" id="homeProgressWrap" tabindex="0" role="button" title="Открыть загрузки">
+        <div class="progress-track"><div class="progress-fill" id="homeProgressFill"></div></div>
+        <div class="progress-text" id="homeProgressText"></div>
+      </div>
+    </div>
+
+    <button class="play-btn" id="playBtn">Играть</button>
+  </footer>
+</div>
+
+<dialog id="profileDialog" class="pack-dialog">
+  <form id="profileForm"><h2 id="profileTitle"></h2>
+    <p class="hint">Эти параметры действуют только для выбранной сборки. «Общее» следует настройкам лаунчера.</p>
+    <div id="profileFields"></div>
+    <label class="field-col">Заметка на главной<textarea class="text-input" id="profileText" rows="2" maxlength="160" placeholder="Например, для игры с друзьями"></textarea></label>
+    <p id="profileError" role="alert"></p><footer><button type="button" class="btn btn-ghost" id="profileCancel">Отмена</button><button type="submit" class="btn btn-accent">Сохранить</button></footer>
+  </form>
+</dialog>
+<dialog id="setDialog" class="pack-dialog"><form id="setForm">
+  <h2>Новый набор модов</h2><p class="hint">Запоминает включённые и выключенные файлы текущей сборки. Новые файлы при переключении остаются как есть. Другие версии файлов нужно настроить заново.</p>
+  <input id="setName" class="text-input" required maxlength="45" placeholder="Например, С шейдерами" aria-label="Имя набора">
+  <p id="setError" role="alert"></p><footer><button type="button" id="setCancel" class="btn btn-ghost">Отмена</button><button class="btn btn-accent">Сохранить</button></footer>
+</form></dialog>
+<dialog id="finder" aria-label="Быстрый поиск">
+  <header><input type="search" id="finderQuery" placeholder="Найти раздел, версию или настройку…" aria-label="Поиск по лаунчеру" autofocus><button class="btn btn-ghost btn-sm" id="closeFinder">Esc</button></header>
+  <div id="finderList"></div><footer>↑ ↓ Выбор　 Enter Открыть　 Ctrl+P Поиск</footer>
+</dialog>
+<section id="launchScene" class="hidden" role="dialog" aria-label="Запуск Minecraft"><div class="launch-back"></div><div class="launch-copy"><div class="launch-brand"><svg class="ic"><use href="#i-cube"/></svg>NexusMC <span id="launchTime">00:00</span></div><div class="launch-heading"><div id="launchMeta"></div><h1 id="launchName"></h1><p id="launchAction" aria-live="polite"></p></div><ol id="launchSteps"><li>Проверка</li><li>Java</li><li>Клиент</li><li>Графика</li><li>Ресурсы</li><li>Готово</li></ol><footer><button class="btn btn-glass" id="sceneLogs">Открыть логи</button><button class="btn btn-glass" id="sceneHide">В фоне</button></footer></div></section>
+
+<div class="modal-backdrop hidden" id="versionPickerModal">
+  <div class="modal">
+    <div class="modal-head"><h2>Выбор версии</h2><button class="modal-close" id="versionPickerClose">×</button></div>
+    <div class="install-list" id="versionPickerList"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="accountPickerModal">
+  <div class="modal">
+    <div class="modal-head"><h2>Выбор аккаунта</h2><button class="modal-close" id="accountPickerClose">×</button></div>
+    <div class="install-list" id="accountPickerList"></div>
+  </div>
+</div>
+
+<dialog id="gameSessions" aria-labelledby="gameSessionsTitle">
+  <header class="modal-head"><h2 id="gameSessionsTitle">Запущенные игры</h2><button class="modal-close" id="closeSessions" aria-label="Закрыть">×</button></header>
+  <div id="gameRows"></div>
+  <p class="hint">Сохраните мир перед остановкой. Если игра не отвечает, через 8 секунд станет доступно принудительное завершение.</p>
+  <label class="field-label" for="sessionProfile">Запустить ещё одну версию</label>
+  <div class="session-launch"><select class="select" id="sessionProfile"></select><button class="btn btn-accent" id="anotherGame">Запустить</button></div>
+  <small id="sessionAccount"></small>
+</dialog>
+<dialog id="realmDialog" aria-labelledby="realmTitle">
+  <form id="serverAddForm">
+    <div class="modal-head"><h2 id="realmTitle">Добавить сервер</h2><button class="modal-close" type="button" id="realmClose" aria-label="Закрыть">×</button></div>
+    <label>Адрес сервера<input required id="serverAddressInput" class="text-input" placeholder="play.example.org:25565" maxlength="255" spellcheck="false" autofocus></label>
+    <label>Название<input id="serverNameInput" class="text-input" placeholder="По умолчанию — адрес" maxlength="60"></label>
+    <label>Описание<textarea id="realmDesc" class="text-input" maxlength="300" placeholder="Оставьте пустым для сообщения сервера"></textarea></label>
+    <label>Версия для входа<select class="select" id="realmVersion"></select></label>
+    <p class="hint">Иконка и статус загрузятся с сервера при открытии раздела.</p>
+    <div class="realm-actions"><button type="button" id="serverAddCancel" class="btn btn-ghost">Отмена</button><button id="realmSave" class="btn btn-accent">Сохранить</button></div>
+  </form>
+</dialog>
+<div class="modal-backdrop hidden" id="accountModal">
+  <div class="modal">
+    <div class="modal-head"><h2 id="accountModalTitle">Новый аккаунт</h2><button class="modal-close" id="accountModalClose">×</button></div>
+    <label class="field-label">Никнейм</label>
+    <input type="text" id="accountNameInput" class="text-input" placeholder="Steve" maxlength="16" />
+    <button class="btn btn-ghost account-random-btn" id="accountRandomBtn" type="button">Придумать ник</button>
+    <p class="hint">3–16 символов: латинские буквы, цифры и _</p>
+    <div id="accountBatchWrap" class="account-batch-wrap">
+      <label class="field-label" for="accountBatchInput">Быстро добавить несколько</label>
+      <textarea id="accountBatchInput" class="text-input" rows="3" placeholder="По одному нику на строку"></textarea>
+      <p class="hint">Поддерживаются ники Minecraft. Некорректные и повторяющиеся строки будут пропущены.</p>
+    </div>
+    <p class="notice info hidden" id="accountRenameHint" style="margin-top:12px;">В офлайн-режиме игрок в мирах привязан к нику. После смены ника вы появитесь в своих мирах как новый игрок — с пустым инвентарём. Старый инвентарь вернётся, если вернуть старый ник.</p>
+    <div class="modal-actions">
+      <button class="btn btn-accent" id="accountModalSave">Сохранить</button>
+      <button class="btn btn-ghost" id="accountModalCancel">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="versionModal">
+  <div class="modal modal-wide version-editor">
+    <div class="vm-banner" id="vmBanner">
+      <div class="vm-banner-overlay"></div>
+      <div class="modal-head vm-banner-head"><h2 id="versionModalTitle">Новая версия</h2><button class="modal-close" id="versionModalClose">×</button></div>
+    </div>
+
+    <div class="vm-wizard">
+      <nav class="vm-stepper" id="vmStepNav" aria-label="Этапы создания версии">
+        <button class="vm-step active" type="button" data-vm-step="0"><span class="vm-step-num">01</span><span><b>Профиль</b><small>Название и тип</small></span><i></i></button>
+        <button class="vm-step" type="button" data-vm-step="1"><span class="vm-step-num">02</span><span><b>Версия игры</b><small>Minecraft и загрузчик</small></span><i></i></button>
+        <button class="vm-step" type="button" data-vm-step="2"><span class="vm-step-num">03</span><span><b>Запуск</b><small>Память и параметры</small></span><i></i></button>
+        <div class="vm-step-note">Настройки можно поменять позже в карточке версии.</div>
+      </nav>
+      <div class="vm-step-content">
+        <section class="vm-step-panel active" data-vm-panel="0">
+          <div class="vm-panel-heading"><span>НАЧАЛО</span><h3>Новая версия</h3><p>Выберите имя и при желании скопируйте настройки другой версии.</p></div>
+          <div id="vmCloneWrap" class="vm-field-card">
+            <label class="field-label">Взять настройки из существующей версии</label>
+            <select id="vmCloneFrom" class="select full-width"><option value="">Создать с нуля</option></select>
+            <p class="hint">Память, разрешение, сервер и параметры Java будут скопированы.</p>
+          </div>
+          <div class="vm-field-card">
+            <label class="field-label" for="vmName">Название версии</label>
+            <input type="text" id="vmName" class="text-input" placeholder="Например: Выживание с друзьями" />
+            <p class="hint">Если оставить пустым, имя сформируется автоматически по версии Minecraft.</p>
+          </div>
+          <div class="vm-field-card">
+            <label class="field-label">Канал Minecraft</label>
+            <div class="vm-type-grid" id="vmTypeChips">
+              <button class="chip active" data-type="release">Стабильные релизы</button>
+              <button class="chip" data-type="snapshot">Снапшоты</button>
+              <button class="chip" data-type="old_beta">Бета</button>
+              <button class="chip" data-type="old_alpha">Альфа</button>
+              <button class="chip" data-type="april_fools">Первое апреля</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="vm-step-panel" data-vm-panel="1">
+          <div class="vm-panel-heading"><span>ОСНОВА</span><h3>Выберите Minecraft</h3><p>Список версий обновляется из официального манифеста.</p></div>
+          <div class="vm-version-search"><svg class="ic"><use href="#i-search"/></svg><input type="text" id="vmMcSearchInput" class="text-input" placeholder="Найти версию, например 1.21.4" /></div>
+          <input type="hidden" id="vmMcVersion" />
+          <div class="mc-version-list" id="vmMcVersionList"></div>
+          <div class="vm-loader-heading"><div><span>ЗАГРУЗЧИК</span><h3>Как запускать моды?</h3></div><p id="vmLoaderHint"></p></div>
+          <div class="loader-grid" id="vmLoaderChips">
+            <button class="loader-chip active" data-loader="vanilla"><span class="loader-chip-icon loader-icon-vanilla"></span><span>Vanilla</span><small>Без модов</small></button>
+            <button class="loader-chip" data-loader="fabric"><span class="loader-chip-icon loader-icon-fabric"></span><span>Fabric</span><small>Лёгкий и быстрый</small></button>
+            <button class="loader-chip" data-loader="forge"><span class="loader-chip-icon loader-icon-forge"></span><span>Forge</span><small>Большая библиотека модов</small></button>
+            <button class="loader-chip" data-loader="neoforge"><span class="loader-chip-icon loader-icon-neoforge"></span><span>NeoForge</span><small>Современная ветка Forge</small></button>
+            <button class="loader-chip" data-loader="optifine"><span class="loader-chip-icon loader-icon-optifine"></span><span>OptiFine</span><small>Графика и производительность</small></button>
+          </div>
+          <div id="vmLoaderVersionWrap" class="vm-loader-version hidden">
+            <label class="field-label" for="vmLoaderVersion">Версия загрузчика</label>
+            <select id="vmLoaderVersion" class="select full-width"><option value="">Рекомендуемая</option></select>
+          </div>
+        </section>
+
+        <section class="vm-step-panel" data-vm-panel="2">
+          <div class="vm-panel-heading"><span>ПАРАМЕТРЫ</span><h3>Настройте запуск</h3><p>Эти значения можно поменять отдельно для каждой версии.</p></div>
+          <div class="vm-field-card vm-preset-card"><div><label class="field-label" for="vmLaunchPreset">Профиль запуска</label><p class="hint">Быстро подбирает память и базовые параметры Java.</p></div><select class="select" id="vmLaunchPreset"><option value="custom">Свои настройки</option><option value="balanced">Сбалансированный</option><option value="performance">Больше памяти</option><option value="light">Лёгкий ПК</option></select></div>
+          <div class="vm-field-card vm-ram-card">
+            <div><label class="field-label" for="vmRam">Память для игры</label><p class="hint">Оставьте запас для Windows и других программ.</p></div>
+            <div class="vm-ram-value"><b id="vmRamValue">4096</b><span>МБ</span></div>
+            <input type="range" id="vmRam" min="1024" max="16384" step="512" value="4096" class="slider" />
+            <div class="vm-ram-scale"><span>1 ГБ</span><span>8 ГБ</span><span>16 ГБ</span></div>
+          </div>
+          <div class="vm-field-card vm-java-card">
+            <div><label class="field-label">Среда Java</label><p class="hint" id="vmJavaInfo">Подходящая версия будет выбрана автоматически.</p></div>
+            <div class="vm-java-actions"><button class="btn btn-ghost" id="vmChooseJavaBtn">Выбрать установленную Java</button><button class="btn btn-ghost btn-sm" id="vmAutoJavaBtn">Автоматически</button></div>
+          </div>
+          <label class="toggle-row vm-fullscreen-toggle"><input type="checkbox" id="vmFullscreen" /><span><b>Полноэкранный режим</b><small>Запускать Minecraft на весь экран</small></span></label>
+          <button class="btn btn-ghost full-width vm-advanced-toggle" id="vmAdvancedToggle" type="button">Дополнительные параметры <span>+</span></button>
+          <div id="vmAdvancedBlock" class="vm-advanced-block hidden">
+            <div class="vm-field-card">
+              <label class="field-label">Разрешение окна</label>
+              <div class="vm-resolution-row"><label><span>Ширина</span><input type="number" id="vmWindowWidth" class="text-input" placeholder="Авто" min="320" /></label><i>×</i><label><span>Высота</span><input type="number" id="vmWindowHeight" class="text-input" placeholder="Авто" min="240" /></label></div>
+              <p class="hint">Оставьте пустым, чтобы использовать размер по умолчанию.</p>
+            </div>
+            <div class="vm-field-card"><label class="field-label" for="vmQuickJoinServer">Быстрое подключение к серверу</label><input type="text" id="vmQuickJoinServer" class="text-input" placeholder="play.example.net или адрес:порт" /><p class="hint">Если сервер указан, игра сразу подключится к нему после запуска.</p></div>
+            <div class="vm-field-card"><label class="field-label" for="vmExtraJvmArgs">Аргументы Java</label><textarea id="vmExtraJvmArgs" class="text-input" rows="3" placeholder="Например: -XX:+UseG1GC"></textarea><p class="hint">Дополнительные параметры JVM для опытных пользователей.</p></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="modal-actions vm-wizard-actions">
+      <button class="btn btn-ghost" id="versionModalCancel">Отмена</button>
+      <span class="vm-actions-spacer"></span>
+      <button class="btn btn-ghost hidden" id="versionModalBack">← Назад</button>
+      <button class="btn btn-accent" id="versionModalNext">Далее →</button>
+      <button class="btn btn-accent hidden" id="versionModalSave">Создать версию</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="versionDetailsModal">
+  <div class="modal">
+    <div class="modal-head"><h2 id="versionDetailsTitle">Версия</h2><button class="modal-close" id="versionDetailsClose">×</button></div>
+    <div id="versionDetailsBody"></div>
+    <div class="modal-actions" style="flex-wrap:wrap;">
+      <button class="btn btn-accent" id="versionDetailsPlay">Играть</button>
+      <button class="btn btn-ghost" id="versionDetailsMods">Моды</button>
+      <button class="btn btn-ghost" id="versionDetailsFolder">Открыть папку</button>
+      <button class="btn btn-ghost" id="versionDetailsJava">Изменить Java</button>
+      <button class="btn btn-accent hidden" id="versionDetailsContinue">Продолжить установку</button>
+      <button class="btn btn-ghost hidden" id="versionDetailsCancelInstall">Отменить установку</button>
+      <button class="btn btn-ghost" id="versionDetailsRepair">Проверить и восстановить файлы</button>
+      <button class="btn btn-ghost" id="versionDetailsEdit">Редактировать</button>
+      <button class="btn btn-ghost danger" id="versionDetailsDelete">Удалить</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="javaPickerModal">
+  <div class="modal">
+    <div class="modal-head"><h2>Версия Java</h2><button class="modal-close" id="javaPickerClose">×</button></div>
+    <p class="hint" style="margin-bottom:10px;">Если игра не запускается, попробуйте выбрать другую версию Java вручную.</p>
+    <div class="install-list" id="javaPickerList"></div>
+    <div class="field-row" style="margin-top:14px; align-items:flex-end;">
+      <div class="field-col">
+        <label class="field-label" style="margin-top:0;">Скачать конкретную версию</label>
+        <input type="number" id="javaCustomMajor" class="text-input" placeholder="Например: 17" min="8" max="24" />
+      </div>
+      <button class="btn btn-accent" id="javaCustomDownload">Скачать</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="newVersionsModal">
+  <div class="modal">
+    <div class="modal-head"><h2>Пока вас не было, вышло новое</h2><button class="modal-close" id="newVersionsClose">×</button></div>
+    <div class="install-list" id="newVersionsList"></div>
+    <div class="modal-actions">
+      <button class="btn btn-accent" id="newVersionsOk">Понятно</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="contentInfoModal">
+  <div class="modal">
+    <div class="modal-head"><button class="modal-close" id="contentInfoClose">×</button></div>
+    <div class="content-info-top">
+      <div class="content-info-icon" id="contentInfoIcon"></div>
+      <div>
+        <h2 id="contentInfoName">—</h2>
+        <div class="muted" id="contentInfoAuthor"></div>
+      </div>
+    </div>
+    <div class="content-info-grid" id="contentInfoGrid"></div>
+    <div class="content-info-desc" id="contentInfoDesc"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="browseModal">
+  <div class="modal modal-wide browse-modal">
+    <div class="modal-head">
+      <h2 id="browseModalTitle">Найти в Modrinth</h2>
+      <button class="modal-close" id="browseModalClose">×</button>
+    </div>
+    <div class="browse-layout">
+      <div class="browse-left">
+        <div class="browse-search-wrap">
+          <svg class="ic"><use href="#i-search"/></svg>
+          <input type="text" id="browseSearchInput" class="text-input" placeholder="Название мода, автора или описание…" />
+          <button class="btn btn-icon" id="browseClearBtn" title="Очистить поиск">×</button>
+        </div>
+        <div class="browse-toolbar">
+          <div class="browse-mode-toggle" role="group" aria-label="Режим поиска">
+            <button class="chip active" data-browse-mode="search">Каталог</button>
+            <button class="chip" data-browse-mode="favorites">Избранное <span id="browseFavoritesCount">0</span></button>
+          </div>
+          <label class="browse-sort-control"><span>Сортировка</span>
+            <select class="select" id="browseSortSelect">
+              <option value="relevance">Релевантность</option>
+              <option value="downloads">Популярные</option>
+              <option value="follows">По подпискам</option>
+              <option value="updated">Недавно обновлены</option>
+              <option value="newest">Сначала новые</option>
+            </select>
+          </label>
+          <label class="browse-sort-control"><span>На странице</span>
+            <select class="select" id="browseLimitSelect">
+              <option value="20">20</option><option value="40">40</option><option value="60">60</option>
+            </select>
+          </label>
+        </div>
+        <details class="browse-filters" id="browseFilters">
+          <summary>Фильтры <span class="browse-filter-summary">Совместимость, среда, скачивания</span></summary>
+          <div class="browse-filter-grid">
+            <label class="browse-check"><input type="checkbox" id="browseMatchVersion" checked /><span>Под текущую версию Minecraft</span></label>
+            <label class="browse-check"><input type="checkbox" id="browseMatchLoader" checked /><span>Под текущий загрузчик</span></label>
+            <label class="browse-check"><input type="checkbox" id="browseOpenSource" /><span>Только открытый исходный код</span></label>
+            <label class="browse-filter-field"><span>Среда</span>
+              <select class="select" id="browseEnvironmentSelect">
+                <option value="">Любая</option><option value="client_and_server">Клиент и сервер</option>
+                <option value="client_only">Только клиент</option><option value="server_only">Только сервер</option>
+                <option value="dedicated_server_only">Выделенный сервер</option><option value="singleplayer_only">Одиночная игра</option>
+              </select>
+            </label>
+            <label class="browse-filter-field"><span>Минимум скачиваний</span>
+              <select class="select" id="browseMinDownloads">
+                <option value="0">Без ограничений</option><option value="1000">1 000+</option>
+                <option value="10000">10 000+</option><option value="100000">100 000+</option>
+              </select>
+            </label>
+            <button class="btn btn-ghost btn-sm" id="browseResetFilters">Сбросить фильтры</button>
+          </div>
+        </details>
+        <div class="browse-results-heading"><div class="muted" id="browseContextInfo"></div><span class="browse-count" id="browseResultCount"></span></div>
+        <div class="install-list browse-results-list" id="browseResultsList"></div>
+        <button class="btn btn-ghost full-width browse-load-more" id="browseLoadMore">Показать ещё</button>
+      </div>
+
+      <!-- Правая панель с подробностями о проекте — как в NexusBlue -->
+      <div class="browse-right" id="browseDetailPanel">
+        <div class="browse-detail-empty" id="browseDetailEmpty">Выберите проект слева, чтобы увидеть подробности</div>
+        <div class="browse-detail-content hidden" id="browseDetailContent">
+          <div class="browse-detail-header">
+            <div class="browse-detail-icon" id="browseDetailIcon"></div>
+            <div class="browse-detail-headtext">
+              <div class="browse-detail-title" id="browseDetailTitle"></div>
+              <div class="browse-detail-author" id="browseDetailAuthor"></div>
+            </div>
+          </div>
+          <div class="browse-stats" id="browseDetailStats"></div>
+          <p class="browse-detail-desc" id="browseDetailDesc"></p>
+          <div class="browse-gallery hidden" id="browseGallery"></div>
+          <div class="deps-notice hidden" id="browseDeps"></div>
+
+          <button class="btn btn-accent full-width" id="browseAutoMatchBtn">Подобрать на нашу версию</button>
+          <div class="muted browse-automatch-status" id="browseAutoMatchStatus"></div>
+
+          <div class="settings-label" style="margin-top:16px;">Фильтр версий</div>
+          <div class="chip-row" id="browseFilterChips">
+            <button class="chip active" data-filter="current">Под нашу версию</button>
+            <button class="chip" data-filter="all">Все версии</button>
+          </div>
+
+          <div class="install-list" id="browseVersionsInline"></div>
+
+          <div class="install-progress hidden" id="browseProgressWrap">
+            <div class="progress-track"><div class="progress-fill" id="browseProgressFill"></div></div>
+            <div class="muted" id="browseProgressText"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toastStack" class="toast-stack"></div>
+
+<!-- Просмотр скриншота на весь экран -->
+<div class="image-viewer hidden" id="imageViewer">
+  <button class="image-viewer-close" id="imageViewerClose" title="Закрыть (Esc)">×</button>
+  <button class="image-viewer-nav prev" id="imageViewerPrev" title="Предыдущий">‹</button>
+  <img id="imageViewerImg" alt="" />
+  <button class="image-viewer-nav next" id="imageViewerNext" title="Следующий">›</button>
+  <div class="image-viewer-caption" id="imageViewerCaption"></div>
+</div>
+<div id="crashModal" class="modal-backdrop hidden">
+  <div class="modal">
+    <h2>Игра завершилась с ошибкой</h2>
+    <p class="muted" id="crashText"></p>
+    <p class="crash-diagnosis hidden" id="crashDiagnosis"></p>
+    <div class="modal-actions" style="flex-wrap:wrap;">
+      <button class="btn btn-accent hidden" id="crashRepairBtn">Проверить и восстановить файлы</button>
+      <button class="btn btn-ghost hidden" id="crashOpenReportBtn">Открыть отчёт о краше</button>
+      <button class="btn btn-ghost" id="crashViewLogs">Открыть логи</button>
+      <button class="btn btn-ghost" id="crashClose">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<div id="confirmModal" class="modal-backdrop hidden">
+  <div class="modal">
+    <h2 id="confirmTitle">Подтверждение</h2>
+    <p class="muted" id="confirmText"></p>
+    <div class="modal-actions">
+      <button class="btn btn-accent danger" id="confirmYes">Да, удалить</button>
+      <button class="btn btn-ghost" id="confirmNo">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="skinBrowserModal">
+  <div class="modal skin-browser">
+    <div class="modal-head"><h2>Скины из интернета</h2><button class="modal-close" id="skinBrowserClose">×</button></div>
+    <div class="sb-top">
+      <div class="segmented" id="sbTabs">
+        <button class="chip active" data-tab="gallery">Новые скины</button>
+        <button class="chip" data-tab="search">Поиск по нику</button>
+      </div>
+      <div class="sb-target">Применить для: <b id="sbAccountName"></b></div>
+    </div>
+    <div class="sb-search hidden" id="sbSearchWrap">
+      <form class="browse-search-wrap" id="sbSearchForm" autocomplete="off">
+        <svg class="ic"><use href="#i-search"/></svg>
+        <input type="text" class="text-input" id="sbQuery" placeholder="Ник игрока, например Notch" maxlength="80" />
+        <button class="btn btn-accent btn-sm" type="submit">Найти</button>
+      </form>
+      <div class="sb-suggests">
+        <span>Попробуйте:</span>
+        <button class="chip sb-suggest" data-nick="Notch">Notch</button>
+        <button class="chip sb-suggest" data-nick="jeb_">jeb_</button>
+        <button class="chip sb-suggest" data-nick="Dinnerbone">Dinnerbone</button>
+        <button class="chip sb-suggest" data-nick="Technoblade">Technoblade</button>
+      </div>
+    </div>
+    <div class="sb-status muted hidden" id="sbStatus"></div>
+    <div class="sb-grid" id="sbGrid"></div>
+    <div class="sb-more-wrap"><button class="btn btn-ghost hidden" id="sbMoreBtn">Показать ещё</button></div>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="storeDetailModal">
+  <div class="modal store-detail">
+    <div class="modal-head"><h2>Проект</h2><button class="modal-close" id="storeDetailClose">×</button></div>
+    <div class="sd-head">
+      <div class="sd-icon" id="sdIcon"></div>
+      <div class="sd-headtext">
+        <div class="sd-title" id="sdTitle"></div>
+        <div class="sd-author" id="sdAuthor"></div>
+      </div>
+    </div>
+    <p class="sd-desc" id="sdDesc"></p>
+    <div class="browse-stats" id="sdStats"></div>
+    <div class="browse-gallery" id="sdGallery"></div>
+    <div class="sd-ver-head"><b>Версии</b><label class="toggle-row"><input type="checkbox" id="sdAll" /><span>Показать все версии</span></label></div>
+    <div class="sd-versions" id="sdVersions"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="modConfigModal">
+  <div class="modal mod-config-modal">
+    <div class="modal-head"><h2 id="modConfigTitle">Настройки мода</h2><button class="modal-close" id="modConfigClose">×</button></div>
+    <p class="hint" id="modConfigNote"></p>
+    <div id="modConfigBody"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="modConfigCancel">Закрыть</button>
+      <button class="btn btn-accent" id="modConfigSave">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<script src="vendor/skinview3d.bundle.js"></script>
+<script src="dropdown.js"></script>
+<script src="servers.js"></script>
+<script src="bundles.js"></script>
+<script src="packs.js"></script>
+<script src="smoothness.js"></script>
+<script src="speed.js"></script>
+<script src="storage.js"></script>
+<script src="versions-ui.js"></script>
+<script src="tour.js"></script>
+<script src="customize.js"></script>
+<script src="studio.js"></script>
+<script src="app.js?v=rust2-1"></script>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+

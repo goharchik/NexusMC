@@ -1,0 +1,17 @@
+/target/
+/dist/
+/build/
+/.nexusmc/
+/.idea/
+/.vscode/
+*.log
+*.gdlvl
+*.exe
+*.zip
+.env
+.env.*
+*.pem
+*.key
+Thumbs.db
+Desktop.ini
+/.private/

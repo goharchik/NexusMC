@@ -1,0 +1,141 @@
+/* Общая оболочка и навигация */
+html:root {
+  --ground:#101116; --surface:#181a21; --surface-solid:var(--surface);
+  --surface-2:#21242d; --surface-3:#303440; --line:#2b2e39; --line-strong:#3b4050;
+  --ink:#f4f4fa; --muted:#acb0c2; --faint:#9095ab;
+  --accent:#9585ff; --accent-soft:color-mix(in srgb,var(--accent) 17%,transparent);
+  --accent-text:#bcafff; --on-accent:white;
+}
+html:root[data-mode="light"] {
+  color-scheme:light;
+  --ground:#f1f3f8; --surface:white; --surface-2:#eef0f6; --surface-3:#e3e6ee;
+  --line:#dde0ea; --line-strong:#c8ccdb; --ink:#191a26; --muted:#53596d; --faint:#636b80;
+  --ok:#09734e; --warn:#91520a; --bad:#bc3448;
+}
+html body {background:var(--ground) !important}
+html.gradient-background body {background:radial-gradient(ellipse at 75% 0%,var(--accent-soft),transparent 65%),var(--ground) !important}
+#app {grid-template-columns:minmax(0,1fr) !important;grid-template-rows:68px minmax(0,1fr) auto}
+#app .appbar,#app .dock {background:var(--surface) !important; border-color:var(--line) !important}
+#app .appbar {grid-area:1/1;flex-direction:row;align-items:center !important;padding:0 24px;gap:26px;border-bottom:1px solid;border-right:0 !important}
+#app .main {grid-area:2/1;min-width:0}
+#app .brand,#app .appnav,#app .appbar-tools {flex-direction:row;align-items:center;margin:0;padding:0 !important;border:none;width:auto;gap:4px}
+#app .brand {gap:10px}
+#app .brand-mark {background:var(--accent) !important;box-shadow:none !important;width:34px;height:34px;border-radius:10px}
+#app .brand-title {letter-spacing:-.05em;color:var(--ink);font-weight:800}
+#app .appbar-tools {margin-left:auto}
+#app .appnav-item,#app .tool-btn {height:38px;width:auto;gap:7px;padding:0 12px !important;white-space:nowrap;font-size:13px;border-radius:9px !important;color:var(--muted)}
+#app .appbar .ic:not(.brand-mark .ic) {width:17px;height:17px}
+#app .appbar button.active,#contentSubnav .subnav-item.active,.settings-tabs .settings-tab.active {
+  background:var(--accent-soft) !important;color:var(--ink) !important;box-shadow:none !important
+}
+#app .appbar button.active .ic,#contentSubnav .active .ic {color:var(--accent)}
+#downloadCount {background:var(--accent);color:var(--on-accent);padding:2px 6px;border-radius:8px;font-size:11px}
+#app .main:has(#contentSubnav:not(.hidden)) {grid-template-columns:212px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+#contentSubnav:not(.hidden) {background:var(--surface);border-color:var(--line);gap:3px !important}
+#contentSubnav .subnav-item {gap:10px;flex-shrink:0;color:var(--muted);font-size:13px;white-space:nowrap}
+#contentSubnav .ic {width:16px;height:16px;flex:none}
+#contentSubnav .subnav-item:hover {background:var(--surface-2);color:var(--ink)}
+#app .view:not(.view-home)::before,#app .view:not(.view-home)::after {display:none}
+#app .view:not(.view-home) {padding:26px clamp(22px,4vw,70px) 36px;background:transparent}
+#app .view:not(.view-home)>* {max-width:1220px;margin-inline:auto}
+#app .view .view-head {flex-direction:row !important;justify-content:space-between !important;align-items:center !important;flex-wrap:wrap !important;margin-bottom:20px}
+#app .view .view-head>.view-actions {width:auto !important;flex:0 1 auto;max-width:100%;display:flex !important;flex-wrap:wrap;justify-content:flex-end !important;gap:8px}
+#app .view .view-head>.view-actions>* {width:auto !important;max-width:310px;order:initial}
+#app .view-title {color:var(--ink);font-size:27px;font-weight:750;letter-spacing:-.035em;text-shadow:none}
+#app .view-lead {font-size:13px;line-height:1.55;color:var(--muted);max-width:560px;text-shadow:none}
+#app .sheet,#app .settings-panel,#app .skin-preview-card,#app .skin-action-card,#app .skin-current,
+#app .st-card,#app .screenshot-card,.modal-backdrop .modal,.queue-card {
+  background:var(--surface) !important;border:1px solid var(--line) !important;box-shadow:none !important;border-radius:var(--radius-lg) !important;color:var(--ink)
+}
+#app .row-card {background:var(--surface) !important;border-color:var(--line) !important}
+#app .row-card:hover {background:var(--surface-2) !important}
+#app .row-card.selected {box-shadow:none !important}
+#app .row-card.hidden {display:none !important}
+#app .log-console {background:#0b0c12 !important;border:1px solid var(--line);border-radius:var(--radius-md)}
+#app .btn-accent:not(.danger),.modal .btn-accent:not(.danger),#app .play-btn:not(:disabled):not(.is-running){
+  color:var(--on-accent) !important;background:var(--accent) !important;box-shadow:none !important
+}
+#app .btn-accent:hover:not(:disabled),.modal .btn-accent:hover:not(:disabled),#app .play-btn:hover:not(:disabled) {filter:brightness(1.09)}
+#app .btn-ghost,#app .btn-icon {border-color:var(--line) !important}
+#app .text-input,#app .select,.modal .text-input,.modal .select {background-color:var(--surface-2) !important;color:var(--ink);border-color:var(--line-strong) !important}
+button:focus-visible,#homeProgressWrap:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+#versionSearch {display:block;width:100%;margin-bottom:14px}
+#view-home .home-banner {background:var(--launcher-wallpaper,none) center/cover,url('art/image5.jpg') center/cover !important}
+#view-home .home-scrim {background:linear-gradient(90deg,rgba(8,9,16,.91),rgba(8,9,16,.45) 52%,transparent),linear-gradient(transparent 46%,rgba(8,9,16,.65)) !important}
+#view-home .home-hero {padding:clamp(28px,5vw,86px) !important;overflow:auto;max-width:none}
+#view-home .home-hero-main {width:min(780px,100%) !important;align-items:flex-start;justify-content:center}
+#view-home .home-kicker {color:#eeeaff;font-size:12px;letter-spacing:.18em}
+#view-home .home-title {color:white;font-size:clamp(40px,5.5vw,82px);letter-spacing:-.05em;line-height:1.12;max-width:100%;overflow-wrap:anywhere}
+#view-home .home-lead {color:#e2e4ee;margin:12px 0 16px}
+#view-home .home-actions {width:auto !important;flex-direction:row !important;gap:9px;margin-top:22px}
+#view-home .home-actions .btn {width:auto;background:rgba(22,23,32,.78) !important;border-color:#ffffff30 !important;backdrop-filter:blur(16px)}
+#view-home .home-actions .btn:hover {background:#383945 !important}
+#view-home .tag {background:#ffffff20;color:white;border:1px solid #ffffff20}
+#app .dock {grid-area:3/1;grid-template-columns:minmax(210px,1fr) minmax(175px,.85fr) minmax(325px,1.8fr) minmax(154px,.8fr) !important;grid-template-rows:auto;padding:16px 24px;gap:16px}
+#app .dock .dock-picker,#app .dock .dock-status,#app .dock .play-btn {grid-row:1 !important;width:100% !important;min-width:0;align-self:center}
+#app #accountPickerBtn {grid-column:2 !important}
+#app .dock .dock-status {grid-column:3 !important;gap:4px}
+#app .dock .play-btn {grid-column:4 !important;min-height:60px !important;height:60px;font-size:17px;letter-spacing:.01em;text-transform:none}
+#app .dock-picker {height:60px !important;background:var(--surface-2) !important;border:1px solid var(--line) !important;padding:8px 12px;gap:10px}
+#app .dock-picker-value {font-size:14px;color:var(--ink)}
+#app .dock-picker-sub {font-size:11px;color:var(--muted)}
+#app .dock-status:has(#homeProgressWrap:not(.hidden)) .toggle-row {display:none}
+#homeProgressWrap {cursor:pointer;gap:4px}
+#homeProgressWrap:hover .progress-text {color:var(--accent)}
+.transfer-summary,.queue-card header {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.transfer-summary {font-size:12px;line-height:1.4;font-variant-numeric:tabular-nums;color:var(--muted);flex-wrap:wrap}
+.transfer-summary strong {color:var(--ink)}
+.transfer-details {grid-row:4}
+#app .transfer-speed {color:var(--ink)}
+#app .progress-track {background:var(--surface-3) !important}
+#app .progress-fill::after {display:none}
+#downloadQueue {display:grid;gap:14px}
+.queue-card {padding:22px 24px}
+.queue-card h2,#emptyQueue h2 {margin:0;font-size:19px;overflow-wrap:anywhere}
+.queue-card .vr-progress {gap:12px;margin-top:16px}
+.queue-card .transfer-summary,.queue-card .transfer-details {font-size:14px}
+#emptyQueue {display:grid;justify-items:center;gap:18px;padding:8vh 0}
+#emptyQueue .ic {width:52px;height:52px;color:var(--accent)}
+@media(max-width:1220px){
+  #app .appbar {gap:12px;padding:0 16px}
+  #app .appnav-item,#app .tool-btn {padding:0 9px !important}
+  #app .appbar-tools .tool-btn:not([data-view="downloads"]) span {display:none !important}
+  #app .dock {padding:14px 16px;gap:10px}
+  #app .view:not(.view-home) {padding:22px}
+}
+#app .view:not(.view-home)>* {max-width:min(100%,1220px)}
+#app #view-store>.st-wrap,#app #view-store>.st-scroll,#app #view-logs>* {width:100%;min-width:0}
+#app #view-store>.st-wrap {padding:0 0 12px;max-height:62%;overflow:auto}
+#app #view-store>.st-scroll {padding:4px 0 20px}
+#view-store .st-hero {align-items:center;margin-bottom:12px;gap:12px}
+#view-store .st-hero-target {padding:4px 10px;max-width:100%}
+#view-store .st-hero-target .select {max-width:200px}
+#view-store .st-hero-text .view-lead {display:none}
+#app #view-store .st-controls {display:flex !important;gap:8px;align-items:center}
+#app #view-store .st-controls>* {width:auto;min-width:0}
+#app #view-store .st-controls .st-search {min-width:160px}
+#app #view-store .st-controls #storeFolderBtn {width:40px}
+#view-store .st-grid {grid-template-columns:repeat(auto-fill,minmax(min(100%,410px),1fr))}
+#view-store .st-cats {margin:8px 0 0}
+#app .view:not(.active) {visibility:hidden;transition:none}
+#app .view.active {transition:opacity .14s ease}
+#app .brand-mark,#app .brand-mark .ic {color:var(--on-accent) !important}
+#app .appbar button.active {color:var(--ink) !important}
+#contentSubnav .subnav-item:not(.active) {background:transparent !important;border-color:transparent !important}
+#contentSubnav .subnav-item:not(.active):hover {background:var(--surface-2) !important}
+#app .settings-tabs {background:var(--surface) !important}
+#app .dock-picker:hover {border-color:var(--accent) !important}
+#app .dock-picker .dock-picker-sub:empty {display:none}
+#app .dock-picker .dock-picker-text {min-width:0}
+#app .view .view-head .view-actions .btn-icon {width:40px !important}
+#app .view.active .view-head .view-actions .select {min-width:130px}
+#app .dock .play-btn:disabled {background:var(--surface-3) !important;color:var(--muted) !important;opacity:1}
+#app .vr-progress .progress-text,#app .install-progress-home .progress-text {color:var(--ink)}
+#app .install-progress-home .progress-text {font-size:12px}
+.library-tools {display:grid;grid-template-columns:minmax(0,1fr) 190px 200px;gap:12px;padding-bottom:14px}
+.library-tools #versionSearch {margin:0}
+.library-tools .select {width:100%;height:100%}
+.pin-version {font:22px/1 "Segoe UI Symbol",sans-serif;cursor:pointer;background:transparent;color:var(--muted);padding:2px;border:0}
+.pin-version:hover,.pin-version[aria-pressed=true] {color:#ebad36}
+.queue-card header h2 {flex:1}
+#app .version-row-card .row-actions {flex-wrap:wrap}

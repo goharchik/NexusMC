@@ -1,0 +1,153 @@
+/* One continuous wallpaper. Large surfaces diffuse it; repeated rows just tint it. */
+html:root[data-uiacrylic=true] {
+ --pane-base:color-mix(in srgb,var(--accent) var(--ui-tint),#101522);
+ --pane:color-mix(in srgb,var(--pane-base) var(--ui-opacity),transparent);
+ --pane-strong:color-mix(in srgb,var(--pane-base) calc(20% + var(--ui-opacity) * .8),transparent);
+ --edge:rgba(233,241,255,.115);
+ --glint:rgba(242,247,255,.085);
+ --wash:rgba(10,15,28,.64);
+ --field:rgba(8,12,22,.34);
+ --hover:rgba(255,255,255,.105);
+ --frost:blur(var(--ui-frost)) saturate(118%);
+ --shine:linear-gradient(152deg,var(--glint),transparent 58%,rgba(226,236,255,.028));
+ --depth:inset 0 1px 0 var(--glint),inset 0 -1px 0 #0206140a,0 10px 28px #05081516;
+ --muted:#d6dae5;--faint:#bbc2d2;
+}
+html:root[data-uiacrylic=true][data-mode=light] {
+ --pane-base:color-mix(in srgb,var(--accent) var(--ui-tint),#f9fbff);
+ --wash:rgba(240,245,255,.71);
+ --field:rgba(255,255,255,.55);
+ --edge:rgba(255,255,255,.62);
+ --glint:rgba(255,255,255,.33);
+ --hover:rgba(255,255,255,.45);
+ --muted:#414858;--faint:#535968;
+}
+html[data-uiacrylic=true] #app {
+ isolation:isolate;background:none!important;
+}
+html[data-uiacrylic=true] #app::before,html[data-uiacrylic=true] #app::after{
+ content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+}
+html[data-uiacrylic=true] #app::before{
+ background:var(--launcher-wallpaper,none) center/cover no-repeat,url("art/image5.jpg") center/cover no-repeat;
+ filter:blur(34px) saturate(85%);inset:-68px;
+}
+html[data-uiacrylic=true] #app::after{
+ background:radial-gradient(ellipse at 5% 0%,color-mix(in srgb,var(--accent) 15%,transparent),transparent 52%),radial-gradient(ellipse at 89% 95%,#7694d426,transparent 50%),linear-gradient(165deg,transparent 26%,var(--pane)),var(--wash);
+}
+html[data-uiacrylic=true] #app:has(.view-home.active)::before{
+ filter:blur(var(--ui-blur));inset:calc(-1 * var(--ui-blur))
+}
+html[data-uiacrylic=true] #app:has(.view-home.active)::after{background:linear-gradient(110deg,#04091748,#04091708)}
+html[data-uiacrylic=true] #app #view-home,html[data-uiacrylic=true] #app .main{background:transparent!important}
+html[data-uiacrylic=true] #app #view-home .home-banner{background:none!important}
+html[data-uiacrylic=true] #app #view-home .home-scrim{
+ background:linear-gradient(90deg,#080f20b5,transparent 72%),linear-gradient(0deg,#060b186b,transparent 48%),color-mix(in srgb,#030713 calc(var(--ui-shade) * .68),transparent)!important
+}
+html[data-uiacrylic=true] #app :is(.appbar,.dock,#contentSubnav:not(.hidden)),
+html[data-uiacrylic=true] #app #view-settings .settings-tabs{
+ background:var(--shine),var(--pane-strong)!important;backdrop-filter:var(--frost)!important;
+ border-color:var(--edge)!important;box-shadow:var(--depth)!important;
+}
+html[data-uiacrylic=true] #app .dock{border-top:1px solid var(--edge)!important}
+html[data-uiacrylic=true] #app .appbar{border-bottom-color:var(--edge)!important}
+html[data-uiacrylic=true] #app .view :is(.sheet,.settings-block,.queue-card,.bundle-card,#profileActions,#accountsList,.skin-layout,.realm-empty,#realmSidebar,#downloadSpeedPanel,#storeFilters,.log-console,.world-picker:not(:empty)),
+html[data-uiacrylic=true] #app #view-home #homeShelf,
+html[data-uiacrylic=true] #app #view-accounts #profileActions,
+html[data-uiacrylic=true] #app #view-logs .log-console,
+html[data-uiacrylic=true] #app #view-settings .settings-block {
+ background:var(--shine),var(--pane)!important;backdrop-filter:var(--frost)!important;
+ border:1px solid var(--edge)!important;box-shadow:var(--depth)!important;
+}
+html[data-uiacrylic=true] #app .view :is(#serverList article,.st-card,.screenshot-card,.mods-toolbar){
+ background:var(--shine),var(--pane-strong)!important;border-color:var(--edge)!important;
+ box-shadow:inset 0 1px 0 var(--glint)!important
+}
+html[data-uiacrylic=true] #app #view-home #homeActions .btn:not(#homeProfile),
+html[data-uiacrylic=true] #app #view-home .tag{
+ background:var(--shine),color-mix(in srgb,#080f1d calc(var(--ui-glass) * .32 + var(--ui-opacity) * .46),transparent)!important;
+ border:1px solid #ffffff36!important;backdrop-filter:var(--frost)!important;color:white!important;
+}
+html[data-uiacrylic=true] #app #view-home #homeShelf{background:var(--shine),color-mix(in srgb,#0b1020 calc(var(--ui-glass) * .4 + var(--ui-opacity) * .5),transparent)!important;color:#fff;--muted:#e3e5ee;--ink:white}
+html[data-uiacrylic=true] #app #view-home #homeActions .btn:hover{border-color:var(--accent)!important}
+html[data-uiacrylic=true] #app :is(.dock-picker,.text-input,.select,.segmented,.inspect-grid>div,.btn-ghost:not(.active):not([aria-pressed=true]),.btn-icon){
+ background-color:var(--field)!important;border-color:var(--edge)!important;
+}
+html[data-uiacrylic=true] #app :is(.btn-ghost,.btn-icon,.dock-picker,.row-card):hover{background-color:var(--hover)!important;border-color:var(--accent)!important}
+html[data-uiacrylic=true] #app :is(.appbar button.active,#contentSubnav .active,#view-settings .settings-tab.active,#realmChoices [aria-pressed=true]){
+ background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 26%,transparent),color-mix(in srgb,var(--accent) 14%,transparent))!important;
+ color:var(--ink)!important;border-color:color-mix(in srgb,var(--accent) 35%,transparent)!important;box-shadow:none!important
+}
+html[data-uiacrylic=true] #app select option{background:var(--surface);color:var(--ink)}
+html[data-uiacrylic=true] :is(.modal-backdrop .modal,#gameSessions,#realmDialog,#finder){
+ background:var(--shine),var(--pane-strong)!important;border-color:var(--edge)!important;backdrop-filter:var(--frost)!important;box-shadow:var(--depth)!important;
+}
+html[data-uiacrylic=true] .modal-backdrop{background:#0509166b!important;backdrop-filter:blur(9px)}
+html[data-uiacrylic=true] #app .view-head,html[data-uiacrylic=true] #app .st-hero{
+ text-shadow:0 1px 8px #0001
+}
+html[data-uiacrylic=true].playing-game #app .view :is(.settings-block,.sheet,.bundle-card,.queue-card){backdrop-filter:none!important;background:var(--pane-strong)!important}
+
+
+html[data-uiacrylic=true] #app #view-home #homeActions .btn:not(#homeProfile):hover{background-color:var(--accent-soft)!important}
+html[data-uiacrylic=true] #app :is(.dock-picker,.btn-ghost,.text-input,.select):focus-visible{outline-color:var(--accent)!important}
+html[data-uiacrylic=true] #app .view :is(.text-input,.select)::placeholder{color:var(--muted);opacity:.85}
+html[data-uiacrylic=true] #app .view #emptyQueue:not(.hidden){background:var(--shine),var(--pane);border:1px solid var(--edge);border-radius:var(--radius-lg);backdrop-filter:var(--frost)}
+html[data-uiacrylic=true] #app .view .content-list .row-card:not(:hover){background-color:transparent!important}
+
+
+/* The active state uses the whole button, without an inset stripe. */
+html #app #view-settings #settingsTabs button.settings-tab.active,
+html #app :is(.appbar button.active,#contentSubnav .subnav-item.active,.row-card.selected){
+ box-shadow:none!important;
+}
+#frameThresholdRow[hidden],#frameAutoHint[hidden]{display:none!important}
+#settingsTab-smoothness .field-col{display:grid;grid-template-columns:1fr;gap:7px}
+#settingsTab-smoothness select{width:100%}
+#settingsTab-smoothness .hint{margin:12px 0 16px;line-height:1.55}
+.frame-reading{display:flex;align-items:baseline;gap:8px;color:var(--accent-text);font-weight:600;margin:12px 0}
+#frameValue{font-size:38px;line-height:1.2;font-variant-numeric:tabular-nums}
+#frameStatus{font-size:14px;font-weight:600}
+@layer lowPower {
+html.ui-lite:root{
+ --frost:none;--ui-blur:0px!important;--ui-opacity:93%!important;--depth:none;--shine:linear-gradient(transparent,transparent);
+}
+html.ui-lite:root body *,html.ui-lite:root body *::before,html.ui-lite:root body *::after{
+ animation:none!important;transition:none!important;scroll-behavior:auto!important;
+}
+html.ui-lite:root[data-uiacrylic] #app::before{filter:none!important;inset:0!important}
+html.ui-lite:root[data-uiacrylic=true] #app:not(:has(.view-home.active))::before{background:var(--ground)!important}
+html.ui-lite:root[data-uiacrylic=true] #app:not(:has(.view-home.active))::after{background:none!important}
+html.ui-lite:root body #app *,html.ui-lite:root body :is(.modal-backdrop,.modal,dialog,.toast){
+ backdrop-filter:none!important;box-shadow:none!important;text-shadow:none!important;
+}
+html.ui-lite:root body #app #view-home .home-banner{filter:none!important;inset:0!important}
+
+
+}
+
+/* Frosted controls use a single backdrop per group. */
+html[data-uiacrylic=true] #app :is(.appbar button.active,#contentSubnav .active,#view-settings .settings-tab.active) .ic{color:var(--accent-text)!important}
+html[data-uiacrylic=true] #app #view-home #homeActions{
+ padding:9px;gap:7px;box-sizing:border-box;border-radius:calc(var(--radius-lg) + 4px);
+ background:linear-gradient(145deg,#ffffff12,transparent 62%),color-mix(in srgb,#0b1220 calc(var(--ui-glass) * .55 + var(--ui-opacity) * .35),transparent);
+ border:1px solid #ffffff26;box-shadow:var(--depth);backdrop-filter:var(--frost);
+}
+html[data-uiacrylic=true] #app #view-home #homeActions .btn:not(#homeProfile){
+ backdrop-filter:none!important;background:#f3f7ff10!important;border:1px solid #ffffff0f!important
+}
+html[data-uiacrylic=true] #app #view-home #homeActions .btn:not(#homeProfile):hover{background:#ffffff24!important;border-color:#ffffff40!important}
+html[data-uiacrylic=true] #app #view-home #homeActions .btn{border-radius:var(--radius-md)!important}
+html[data-uiacrylic=true] #app #view-home #homeShelf{border-color:#ffffff29!important;box-shadow:inset 0 1px 0 #ffffff17,0 15px 40px #06091829!important}
+html[data-uiacrylic=true] #app #view-home .home-title{letter-spacing:-.04em;text-shadow:0 3px 22px #050a1a46}
+html[data-uiacrylic=true] #app #view-home .home-kicker{color:#f4f6ffda;letter-spacing:.15em}
+html[data-uiacrylic=true] #app :is(#versionInspector,#versionsList,#accountsList,.settings-tabs) {border-color:var(--edge)!important}
+html[data-uiacrylic=true] #app #versionsList .version-row-card[aria-pressed=true],
+html[data-uiacrylic=true] #app #accountsList .row-card.selected{
+ background:linear-gradient(118deg,color-mix(in srgb,var(--accent) 24%,transparent),color-mix(in srgb,var(--accent) 9%,transparent))!important;
+ border-color:color-mix(in srgb,var(--accent) 40%,transparent)!important;box-shadow:none!important
+}
+html[data-uiacrylic=true] #app .dock .dock-picker{border-radius:var(--radius-md)!important}
+html[data-uiacrylic=true] #app .dock .play-btn{box-shadow:0 4px 18px color-mix(in srgb,var(--accent) 21%,transparent),inset 0 1px 0 #ffffff42!important}
+html[data-uiacrylic=true].ui-lite #app #view-home #homeActions{background:#10182beb}
+
