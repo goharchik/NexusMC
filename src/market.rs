@@ -374,6 +374,30 @@ impl App {
                     enc(q["index"].as_str().unwrap_or("relevance")),
                     enc(&json!(facets).to_string())
                 ))?;
+                if q["compact"] == true
+                    && let Some(hits) = v["hits"].as_array_mut()
+                {
+                    for hit in hits {
+                        if let Some(fields) = hit.as_object_mut() {
+                            fields.retain(|k, _| {
+                                matches!(
+                                    k.as_str(),
+                                    "project_id"
+                                        | "slug"
+                                        | "project_type"
+                                        | "title"
+                                        | "description"
+                                        | "icon_url"
+                                        | "author"
+                                        | "categories"
+                                        | "date_modified"
+                                        | "downloads"
+                                        | "follows"
+                                )
+                            });
+                        }
+                    }
+                }
                 v["ok"] = json!(true);
                 Ok(v)
             }

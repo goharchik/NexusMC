@@ -2,9 +2,15 @@
 
 Лаунчер Minecraft Java Edition для Windows x64. Ядро написано на Rust, интерфейс работает в WebView2.
 
-[Скачать для Windows](https://github.com/goharchik/NexusMC/releases/download/v1.0.0/NexusMC-Setup.exe) · [Сайт](https://goharchik.github.io/NexusMC/) · [Все выпуски](https://github.com/goharchik/NexusMC/releases) · [Сборки](https://github.com/goharchik/NexusMC/actions/workflows/windows.yml) · [Сообщить об ошибке](https://github.com/goharchik/NexusMC/issues)
+[Скачать для Windows](https://github.com/goharchik/NexusMC/releases/download/v1.1.0/NexusMC-Setup.exe) · [Сайт](https://goharchik.github.io/NexusMC/) · [Все выпуски](https://github.com/goharchik/NexusMC/releases) · [Сборки](https://github.com/goharchik/NexusMC/actions/workflows/windows.yml) · [Сообщить об ошибке](https://github.com/goharchik/NexusMC/issues)
 
 ![Главное окно с демонстрационными профилями](docs/home.jpg)
+
+## Что нового в 1.1.0
+
+- В «Аккаунтах» появился вход через Ely.by с поддержкой 2FA. Пароль отправляется напрямую в Ely.by. После перезапуска нужно войти снова. Для игровых сессий на совместимых серверах при первом запуске скачивается [authlib-injector 1.2.8](https://github.com/yushijinhun/authlib-injector/releases/tag/v1.2.8) с проверкой SHA-256. Устанавливайте только доверенные моды, поскольку они выполняются в процессе игры.
+- Каталог Modrinth автоматически загружает следующие страницы, пока открыт. Для установки файла нужно выбрать проект.
+- Параметры памяти показывают установленную и доступную ОЗУ по данным Windows.
 
 ## Установка
 

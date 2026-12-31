@@ -10,6 +10,23 @@
 <link rel="stylesheet" href="customize.css" />
 <link rel="stylesheet" href="interface.css" />
 <link rel="stylesheet" href="acrylic.css" />
+<link rel="icon" href="nexus.png">
+<style>
+#app #devLogo.brand-mark{background:url("nexus.png") 61% 55% / 142% 126% no-repeat!important;border-radius:33%!important}
+.store-pages,#storePager{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.store-pages{padding:6px 0}
+#storePager{margin-left:auto;font-size:13px;font-variant-numeric:tabular-nums}
+#storePager button{min-width:36px}
+#elyDialog{width:min(440px,92vw);margin:auto;color:var(--ink);background:var(--surface-solid);border:1px solid var(--line);border-radius:20px;padding:24px}
+#elyDialog::backdrop{background:#0008}
+#elyForm{display:grid;gap:12px}
+#elyForm label{display:grid;gap:5px;font-weight:600}
+#elyForm input{width:100%}
+#elyForm p,#elyForm h2{margin:0}
+#elyError{color:var(--bad);overflow-wrap:anywhere}
+#elyError:empty{display:none}
+[data-ram-note]{line-height:1.55}
+</style>
 </head>
 <body>
 
@@ -68,7 +85,7 @@
   <!-- ================= ВЕРХНЯЯ ПАНЕЛЬ ================= -->
   <header class="appbar">
     <div class="brand">
-      <button class="brand-mark" id="devLogo" aria-label="NexusMC"><svg class="ic"><use href="#i-cube"/></svg></button>
+      <button class="brand-mark" id="devLogo" aria-label="NexusMC"></button>
       <span class="brand-title">NexusMC</span>
     </div>
 
@@ -251,6 +268,7 @@
           <div class="view-actions">
             <input class="text-input account-search" id="accountSearch" placeholder="Найти аккаунт…" aria-label="Найти аккаунт" />
             <select class="select" id="accountSort" aria-label="Сортировка аккаунтов"><option value="selected">Сначала выбранный</option><option value="name">По имени</option><option value="recent">Недавно добавленные</option></select>
+            <button class="btn btn-ghost" id="elySignIn">Войти в Ely.by</button>
             <button class="btn btn-accent" id="addAccountBtn"><svg class="ic"><use href="#i-plus"/></svg>Новый аккаунт</button>
           </div>
         </header>
@@ -325,11 +343,19 @@
             <button id="storeReset" class="btn btn-ghost btn-sm">Сбросить</button></div>
           <div class="chip-row st-cats" id="storeCategories"></div>
           </div>
-          <div class="st-count muted" id="storeCount"></div>
+          <div class="store-pages">
+            <span class="st-count muted" id="storeCount" role="status"></span>
+            <button class="btn btn-ghost btn-sm hidden" id="storeMore">Повторить</button>
+            <div id="storePager" class="hidden">
+              <button class="btn btn-ghost btn-sm" id="storePrev" aria-label="Предыдущая страница">←</button>
+              <span id="storePage"></span>
+              <button class="btn btn-ghost btn-sm" id="storeNext" aria-label="Следующая страница">→</button>
+            </div>
+          </div>
         </div>
         <div class="st-scroll" id="storeScroll">
           <div class="st-grid" id="storeGrid"></div>
-          <div class="st-more"><button class="btn btn-ghost hidden" id="storeMore">Показать ещё</button></div>
+
         </div>
       </section>
 
@@ -633,6 +659,7 @@
             <div class="settings-tab-page" id="settingsTab-game">
               <div class="settings-block">
                 <div class="settings-label">Память для новых версий: <span id="defaultRamValue">4096</span> МБ</div>
+                <p class="hint" data-ram-note="defaultRamSlider"></p>
                 <input type="range" id="defaultRamSlider" min="1024" max="16384" step="512" value="4096" class="slider" />
                 <p class="hint">Это значение подставляется при создании версии и меняется отдельно для каждой версии.</p>
               </div>
@@ -829,6 +856,18 @@
     <div class="realm-actions"><button type="button" id="serverAddCancel" class="btn btn-ghost">Отмена</button><button id="realmSave" class="btn btn-accent">Сохранить</button></div>
   </form>
 </dialog>
+<dialog id="elyDialog" aria-labelledby="elyTitle">
+ <form id="elyForm" autocomplete="off">
+  <div class="modal-head"><h2 id="elyTitle">Вход в Ely.by</h2><button class="modal-close" type="button" id="elyClose" aria-label="Закрыть">×</button></div>
+  <p class="hint">Используйте только данные Ely.by. Пароль отправляется напрямую на authserver.ely.by и не сохраняется.</p>
+  <label>Почта или ник<input class="text-input" id="elyUser" required maxlength="254" spellcheck="false"></label>
+  <label>Пароль<input class="text-input" id="elyPassword" type="password" required maxlength="512"></label>
+  <label>Код 2FA, если включён<input class="text-input" id="elyOTP" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="6 цифр"></label>
+  <p class="hint">После закрытия лаунчера нужно войти заново. При первом запуске игры загрузится authlib-injector для серверов Ely.by.</p>
+  <p id="elyError" role="alert"></p>
+  <button class="btn btn-accent" id="elySubmit" type="submit">Войти</button>
+ </form>
+</dialog>
 <div class="modal-backdrop hidden" id="accountModal">
   <div class="modal">
     <div class="modal-head"><h2 id="accountModalTitle">Новый аккаунт</h2><button class="modal-close" id="accountModalClose">×</button></div>
@@ -911,10 +950,10 @@
           <div class="vm-panel-heading"><span>ПАРАМЕТРЫ</span><h3>Настройте запуск</h3><p>Эти значения можно поменять отдельно для каждой версии.</p></div>
           <div class="vm-field-card vm-preset-card"><div><label class="field-label" for="vmLaunchPreset">Профиль запуска</label><p class="hint">Быстро подбирает память и базовые параметры Java.</p></div><select class="select" id="vmLaunchPreset"><option value="custom">Свои настройки</option><option value="balanced">Сбалансированный</option><option value="performance">Больше памяти</option><option value="light">Лёгкий ПК</option></select></div>
           <div class="vm-field-card vm-ram-card">
-            <div><label class="field-label" for="vmRam">Память для игры</label><p class="hint">Оставьте запас для Windows и других программ.</p></div>
+            <div><label class="field-label" for="vmRam">Память для игры</label><p class="hint">Оставьте запас для Windows и других программ.</p><p class="hint" data-ram-note="vmRam"></p></div>
             <div class="vm-ram-value"><b id="vmRamValue">4096</b><span>МБ</span></div>
             <input type="range" id="vmRam" min="1024" max="16384" step="512" value="4096" class="slider" />
-            <div class="vm-ram-scale"><span>1 ГБ</span><span>8 ГБ</span><span>16 ГБ</span></div>
+            <div class="vm-ram-scale"><span>1 ГБ</span><span id="ramMiddle"></span><span id="ramEnd"></span></div>
           </div>
           <div class="vm-field-card vm-java-card">
             <div><label class="field-label">Среда Java</label><p class="hint" id="vmJavaInfo">Подходящая версия будет выбрана автоматически.</p></div>
@@ -1207,6 +1246,7 @@
 <script src="tour.js"></script>
 <script src="customize.js"></script>
 <script src="studio.js"></script>
+<script src="profile-tools.js"></script>
 <script src="app.js?v=rust2-1"></script>
 
 </body>

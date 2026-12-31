@@ -1,5 +1,6 @@
 #![windows_subsystem = "windows"]
 mod api;
+mod ely;
 mod association;
 mod bundles;
 mod downloads;
@@ -38,7 +39,10 @@ fn show_error(reason: &str) {
 fn run() -> Result<()> {
     let smoke = std::env::args().any(|a| a == "--self-test");
     let events = EventLoopBuilder::<V>::with_user_event().build();
+    let icon=image::load_from_memory(include_bytes!("../web/nexus.png"))?.into_rgba8();
+    let (w,h)=icon.dimensions();
     let window = WindowBuilder::new()
+        .with_window_icon(Some(tao::window::Icon::from_rgba(icon.into_raw(),w,h)?))
         .with_visible(!smoke)
         .with_title("NexusMC  ·  Rust")
         .with_inner_size(LogicalSize::new(1280., 800.))

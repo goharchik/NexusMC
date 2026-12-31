@@ -202,6 +202,30 @@
   $("storeGrid").append(storeTest);
   if(getComputedStyle(storeTest).opacity!=="1")return 81;
   storeTest.remove();
+  if(!before.memory?.installed||before.memory.available>before.memory.total||!document.querySelector('[data-ram-note]').textContent.includes('ОЗУ'))return 83;
+  $("elySignIn").click();
+  if(!$("elyDialog").open||$("elyPassword").type!=="password")return 84;
+  $("elyClose").click();
+  const savedApi=state.api,prevView=state.currentView;
+  try{
+    const offsets=[];
+    state.api={
+      content_scan:async()=>({ok:true,installed:{}}),
+      browse_content:async({offset,limit})=>{
+        offsets.push(offset);
+        const hits=Array.from({length:Math.min(limit,53-offset)},(_,i)=>({project_id:String(i+offset),title:"Test "+(i+offset),downloads:1,follows:1}));
+        return {ok:true,total_hits:53,hits};
+      }
+    };
+    state.currentView="store";_store.versionId="test";
+    await storeSearch(true);
+    for(let i=0;i<60&&_store.offset<53;i++)await new Promise(r=>setTimeout(r,50));
+    if(offsets.join(",")!=="0,24"||_store.offset!==53||$("storeGrid").children.length!==24)return 85;
+    $("storeNext").click();$("storeNext").click();
+    if($("storeGrid").children.length!==5||$("storeGrid").firstChild.dataset.project!=="48")return 86;
+    $("storePrev").click();if($("storeGrid").firstChild.dataset.project!=="24")return 87;
+  }finally{stopStoreFetch();state.api=savedApi;state.currentView=prevView}
+
   showSessions();if($("gameRows").children.length!==2)return 73;
   handleNexusEvent({event:"game_exit",version_id:"test"});
   if($("gameRows").children.length!==1||!runningGames.has("second"))return 74;

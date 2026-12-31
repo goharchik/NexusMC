@@ -122,6 +122,7 @@ async function init() {
   state.api = await waitForApi();
   const boot = await state.api.bootstrap();
   state.config = boot.config;
+  setupProfileTools(boot.memory);
   state.accounts = boot.accounts;
   state.versions = boot.versions;
   $("appVersion").textContent = boot.app_version;
@@ -216,6 +217,7 @@ function bindNav() {
 }
 function switchView(view) {
   if(view==="skins") view="accounts";
+  if(state.currentView==="store"&&view!=="store")stopStoreFetch();
   state.currentView = view;
   if(view!=="home")$("guiBack").classList.add("hidden");
   rememberView(view);
@@ -225,6 +227,7 @@ function switchView(view) {
   document.querySelectorAll('[data-nav-group="content"]').forEach((b) => b.classList.toggle("active", isContent));
   $("contentSubnav").classList.toggle("hidden", !isContent);
   document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + view));
+  if(view==="settings")refreshMemory();
   if(view==="servers") syncRealmProfiles();
   if(view==="bundles") refreshBundles();
   if (view === "logs") renderLogsFromCache();
@@ -371,7 +374,7 @@ function renderHome() {
   warnIcon.title = warnText;
 
   $("accountPickerLabel").textContent = account ? account.username : "Аккаунт не выбран";
-  $("accountPickerSub").textContent = account ? (account.skin_path ? "офлайн, свой скин" : "офлайн-аккаунт") : "Нажмите, чтобы выбрать";
+  $("accountPickerSub").textContent = account ? account.type==="ely" ? elyLabel(account) : (account.skin_path ? "офлайн, свой скин" : "офлайн-аккаунт") : "Нажмите, чтобы выбрать";
   setAccountFace($("dockAccountFace"), account);
   showShelf(version);
 
@@ -548,7 +551,7 @@ function openAccountPicker() {
     list.innerHTML = state.accounts.accounts.map((a) => `
       <div class="row-card ${a.id === state.accounts.selected ? "selected" : ""}" data-id="${a.id}">
         <div class="row-icon" data-face="${a.id}">${escapeHtml(a.username.slice(0, 2).toUpperCase())}</div>
-        <div class="row-main"><div class="row-title">${escapeHtml(a.username)}</div><div class="row-sub">${a.skin_path ? "свой скин" : "скин по умолчанию"}</div></div>
+        <div class="row-main"><div class="row-title">${escapeHtml(a.username)}</div><div class="row-sub">${a.type==="ely"?elyLabel(a):a.skin_path ? "свой скин" : "скин по умолчанию"}</div></div>
         ${a.id === state.accounts.selected ? `<span class="row-check">${icon("check")}</span>` : ""}
       </div>`).join("");
     attachAccountFaces(list);
@@ -641,6 +644,8 @@ function markGameReady() {
 }
 
 async function beginLaunch(versionId, accountId, joinServer) {
+  const account=state.accounts.accounts.find(a=>a.id===accountId);
+  if(account?.type==="ely"&&!elyActive.has(accountId)){openEly(account.username);return}
   if(runningGames.has(versionId)){showSessions();return}
   if (_launching) {
     toast("Игра уже запускается", "Дождитесь запуска процесса Minecraft", "info");
@@ -780,7 +785,7 @@ function bindVersions() {
     if (!src) return;
     // Наследуем настройки выбранной версии — пользователь сразу видит их
     // в полях и может поправить перед созданием, а не гадает, что унаследовалось.
-    $("vmRam").value = src.ram_mb || 4096;
+    setRam("vmRam",src.ram_mb || 4096);
     $("vmRamValue").textContent = $("vmRam").value;
     $("vmWindowWidth").value = src.window_width || "";
     $("vmWindowHeight").value = src.window_height || "";
@@ -1014,7 +1019,8 @@ async function openVersionModal(versionId) {
   const entry = versionId ? state.versions.find((v) => v.id === versionId) : null;
   $("versionModalTitle").textContent = entry ? "Редактирование версии" : "Новая версия";
   $("vmName").value = entry ? entry.name : "";
-  $("vmRam").value = entry ? entry.ram_mb : (state.config.max_ram_default || 4096);
+  setRam("vmRam",entry ? entry.ram_mb : (state.config.max_ram_default || 4096));
+  refreshMemory();
   $("vmRamValue").textContent = $("vmRam").value;
   _vmJavaChoice = entry && entry.java_path ? { path: entry.java_path, major: entry.java_major || null } : null;
   $("vmJavaInfo").textContent = _vmJavaChoice
@@ -1088,7 +1094,8 @@ function applyVmLaunchPreset() {
   }[preset];
   if (!settings) return;
   $("vmRam").value = settings.ram;
-  $("vmRamValue").textContent = settings.ram;
+  $("vmRamValue").textContent = $("vmRam").value;
+  drawMemory();
   $("vmExtraJvmArgs").value = settings.args;
 }
 
@@ -1314,7 +1321,7 @@ function renderAccountsList() {
       <div class="row-icon" data-face="${a.id}">${escapeHtml(a.username.slice(0, 2).toUpperCase())}</div>
       <div class="row-main">
         <div class="row-title"><span class="row-title-text">${escapeHtml(a.username)}</span>${selected ? `<span class="status-pill status-ready">Активен</span>` : ""}</div>
-        <div class="row-sub">${a.skin_path ? "Свой скин" : "Скин по умолчанию"}</div>
+        <div class="row-sub">${a.type==="ely"?elyLabel(a):a.skin_path ? "Свой скин" : "Скин по умолчанию"}</div>
       </div>
     </button>`;
   }).join("");
@@ -1332,14 +1339,14 @@ function renderAccountDetails(){
   state.skinsAccountId=a?.id||null;
   const panel=$("profileActions");
   panel.replaceChildren();
-  $("view-skins").querySelector(".skin-layout").classList.toggle("hidden",!a);
+  $("view-skins").querySelector(".skin-layout").classList.toggle("hidden",!a||a.type==="ely");
   if(!a){
     ++_skinLoadToken;
     if(_skinViewer) _skinViewer.renderPaused=true;
     panel.textContent="Добавьте аккаунт, чтобы выбрать скин и увидеть персонажа в 3D.";
     return;
   }
-  onSkinsViewShown();
+  if(a.type!=="ely")onSkinsViewShown();
   panel.innerHTML=`<strong>${escapeHtml(a.username)}</strong>
     <button class="btn btn-ghost btn-sm copy-account-btn">Копировать ник</button>
     <button class="btn btn-ghost btn-sm edit-btn">Изменить ник</button>
@@ -1348,7 +1355,16 @@ function renderAccountDetails(){
     try{await navigator.clipboard.writeText(a.username);toast("Ник скопирован",a.username,"success")}
     catch{toast("Не удалось скопировать",a.username,"error")}
   };
-  panel.querySelector(".edit-btn").onclick=()=>openAccountModal(a.id);
+  if(a.type==="ely"){
+    const edit=panel.querySelector(".edit-btn");
+    edit.textContent="Войти заново";
+    edit.onclick=()=>openEly(a.username);
+    const skins=document.createElement("button");
+    skins.className="btn btn-ghost btn-sm";
+    skins.textContent="Скин на Ely.by";
+    skins.onclick=()=>state.api.open_url("https://ely.by/");
+    panel.append(skins);
+  }else panel.querySelector(".edit-btn").onclick=()=>openAccountModal(a.id);
   panel.querySelector(".del-btn").onclick=async()=>{
     if(state.config.confirm_delete!==false && !await askConfirm("Удалить аккаунт?",`Аккаунт «${a.username}» будет удалён.`))return;
     const r=await state.api.delete_account(a.id);
@@ -2015,7 +2031,7 @@ function bindLauncherUpdates(boot){
   badge.textContent=channel==="stable"?tags[channel]:"Тестовая · "+tags[channel];
   badge.dataset.channel=channel;
   $("releaseDetail").textContent="Сборка "+build+" · "+(channel==="stable"?"Стабильная версия":"Тестовый выпуск. Перед игрой сохраните копию миров.");
-  const history=[[321,"1.0.0","stable","Первый стабильный выпуск после тестирования ветки 3.x."],[320,"3.2.0","rc","Раздел обновлений и переход на новую нумерацию."],[310,"3.1.0","beta","Подписанные обновления через Cloudflare."],[0,"Ранние сборки","alpha","Первые версии интерфейса и установщика."]];
+  const history=[[322,"1.1.0","stable","Вход через Ely.by, новая иконка и определение объёма ОЗУ. Каталог Modrinth загружается автоматически."],[321,"1.0.0","stable","Первый стабильный выпуск после тестирования ветки 3.x."],[320,"3.2.0","rc","Раздел обновлений и переход на новую нумерацию."],[310,"3.1.0","beta","Подписанные обновления через Cloudflare."],[0,"Ранние сборки","alpha","Первые версии интерфейса и установщика."]];
   for(const [id,title,kind,note] of history){
     if(id>build)continue;
     const row=document.createElement("article");
@@ -2193,10 +2209,10 @@ function bindSettings() {
     });
   });
 
-  $("defaultRamSlider").value = state.config.max_ram_default || 4096;
+  setRam("defaultRamSlider",state.config.max_ram_default || 4096);
   $("defaultRamValue").textContent = $("defaultRamSlider").value;
   $("defaultRamSlider").addEventListener("input", (e) => { $("defaultRamValue").textContent = e.target.value; });
-  $("defaultRamSlider").addEventListener("change", (e) => state.api.set_config({ max_ram_default: parseInt(e.target.value, 10) }));
+  $("defaultRamSlider").addEventListener("change", (e) => {state.config.max_ram_default=Number(e.target.value);state.api.set_config({max_ram_default:state.config.max_ram_default})});
 
   $("smoothGameChk").checked = state.config.smooth_game !== false;
   $("smoothGameChk").addEventListener("change", (e) => {
@@ -3077,6 +3093,8 @@ function storeCard(hit) {
       <button class="btn ${inst ? "btn-ghost is-installed" : "btn-accent"} st-install" ${inst ? "disabled" : ""}>${inst ? "Установлено \u2713" : "Установить"}</button>
     </div>`;
   const btn = el.querySelector(".st-install");
+  const pending=[..._store.buttons.values()].find(x=>x.projectId===hit.project_id&&x.versionId===_store.versionId&&x.btn);
+  if(pending){btn.disabled=true;btn.textContent=pending.btn.textContent;pending.btn=btn}
   el.addEventListener("click", () => storeOpenDetail(hit));
   btn.addEventListener("click", (e) => { e.stopPropagation(); storeInstall(hit.project_id, btn); });
   el.querySelector(".st-fav").addEventListener("click", (e) => {
@@ -3091,10 +3109,38 @@ function storeCard(hit) {
   return el;
 }
 
+const storePageSize=24;
+function stopStoreFetch(){
+  clearTimeout(_store.timer);
+  _store.requestId++;
+  _store.loading=false;
+}
+function storePageStatus(){
+  const pages=Math.ceil(_store.items.length/storePageSize);
+  $("storePager").classList.toggle("hidden",pages<=1);
+  $("storePrev").disabled=!_store.page;
+  $("storeNext").disabled=_store.page+1>=pages;
+  $("storePage").textContent=`Страница ${_store.page+1} из ${pages}`;
+  $("storeCount").textContent=`${_store.items.length.toLocaleString("ru-RU")} из ${_store.total.toLocaleString("ru-RU")}`+(_store.offset<_store.total?" · загружаем…":"");
+}
+function showStorePage(page){
+  if(page<0||page*storePageSize>=_store.items.length)return;
+  _store.page=page;
+  const start=page*storePageSize;
+  $("storeGrid").replaceChildren(..._store.items.slice(start,start+storePageSize).map(storeCard));
+  $("storeScroll").scrollTop=0;
+  storePageStatus();
+}
 async function storeSearch(reset) {
   if (!$("view-store") || _store.loading && !reset) return;
   const grid = $("storeGrid");
-  if (reset) { $("storeCount").textContent=""; $("storeScroll").scrollTop=0; _store.offset = 0; _store.total = 0; _store.requestId++; _store.loading = false; grid.innerHTML = storeSkeleton(); $("storeMore").classList.add("hidden"); }
+  if(reset){
+    stopStoreFetch();
+    _store.items=[];_store.seen=new Set();_store.page=0;
+    $("storePager").classList.add("hidden");
+  }else if(_store.favoritesOnly||state.currentView!=="store"||_store.query!==$("storeQuery").value.trim())return;
+  $("storeMore").classList.add("hidden");
+  if (reset) { $("storeCount").textContent=""; $("storeScroll").scrollTop=0; _store.offset = 0; _store.total = 0; grid.innerHTML = storeSkeleton(); $("storeMore").classList.add("hidden"); }
   const rid = _store.requestId;
   if(reset){ _store.installed.clear(); void storeLoadInstalled(rid); }
   if (!_store.versionId) { grid.innerHTML = `<div class="st-empty"><b>Сначала создайте версию</b><span>Каталог подбирает файлы под вашу версию игры.</span></div>`; return; }
@@ -3113,21 +3159,39 @@ async function storeSearch(reset) {
       return;
     }
     const res = await state.api.browse_content({
-        kind: _store.kind, query: _store.query, version_id: _store.versionId, offset: _store.offset, limit: 24,
+        kind: _store.kind, query: _store.query, version_id: _store.versionId, offset: _store.offset, limit: reset?24:96, compact:true,
         index: $("storeSort").value, category: _store.category,
         match_version: _store.compat, match_loader: _store.compat,
       });
     if (rid !== _store.requestId) return;
     if (reset) grid.innerHTML = "";
-    if (!res || !res.ok) { grid.innerHTML = `<div class="st-empty"><b>Не удалось загрузить каталог</b><span>${escapeHtml((res && res.error) || "Проверьте подключение к интернету")}</span><button class="btn btn-ghost" id="storeRetry">Повторить</button></div>`; $("storeRetry").addEventListener("click", () => storeSearch(true)); return; }
-    _store.total = Number(res.total_hits) || 0;
-    if (!res.hits.length && reset) grid.innerHTML = `<div class="st-empty"><b>Ничего не найдено</b><span>Измените запрос или отключите «Только совместимые».</span></div>`;
-    res.hits.forEach((h) => grid.appendChild(storeCard(h)));
-    _store.offset += res.hits.length;
-    $("storeCount").textContent = `${fmtNumber(_store.offset)} из ${fmtNumber(_store.total)}`;
-    $("storeMore").classList.toggle("hidden", _store.offset >= _store.total);
+    if(!res?.ok||!Array.isArray(res.hits))throw Error(res?.error||"Проверьте подключение к интернету");
+    const previous=_store.items.length;
+    for(const hit of res.hits){
+      if(!hit.project_id||_store.seen.has(hit.project_id))continue;
+      _store.seen.add(hit.project_id);
+      _store.items.push(hit);
+    }
+    _store.offset+=res.hits.length;
+    _store.total=Math.max(_store.items.length,Number(res.total_hits)||0);
+    if(_store.items.length===previous)_store.total=_store.offset;
+    if(!_store.items.length)grid.innerHTML='<div class="st-empty"><b>Ничего не найдено</b><span>Измените запрос или фильтры.</span></div>';
+    else if(reset)showStorePage(0);
+    else if(previous%storePageSize&&_store.page===Math.floor(previous/storePageSize)){
+      const end=(_store.page+1)*storePageSize;
+      grid.append(..._store.items.slice(previous,end).map(storeCard));
+    }
+    storePageStatus();
+    if(_store.offset<_store.total){
+      _store.timer=setTimeout(()=>{
+        if(rid===_store.requestId&&state.currentView==="store")storeSearch(false);
+      },1400);
+    }
   } catch (err) {
-    if (rid === _store.requestId) grid.innerHTML = `<div class="st-empty"><b>Ошибка</b><span>${escapeHtml(String(err))}</span></div>`;
+    if(rid!==_store.requestId)return;
+    if(!_store.items.length)grid.replaceChildren();
+    $("storeCount").textContent=(_store.items.length?"Загружено "+_store.items.length+". ":"")+(err.message||"Нет связи с Modrinth");
+    $("storeMore").classList.remove("hidden");
   } finally {
     if (rid === _store.requestId) _store.loading = false;
   }
@@ -3137,7 +3201,7 @@ async function storeSearch(reset) {
 async function storeInstall(projectId, btn, mrVersionId = null) {
   if (!_store.versionId) { toast("Нет версии", "Сначала создайте версию", "error"); return; }
   const id = "st_" + Math.random().toString(36).slice(2, 10);
-  _store.buttons.set(id, { btn, projectId, original: btn.textContent });
+  _store.buttons.set(id, { btn, projectId, versionId:_store.versionId, original: btn.textContent });
   btn.disabled = true;
   btn.textContent = "Подбираем…";
   try {
@@ -3158,7 +3222,7 @@ function handleStoreEvent(p) {
   else if (p.status === "progress") btn.textContent = p.stage === "Загрузка" ? `Загрузка ${Math.round((p.progress || 0) * 100)}%` : (p.stage || "…");
   else if (p.status === "done") {
     _store.buttons.delete(p.id);
-    _store.installed.set(projectId, { filename: p.filename });
+    if(rec.versionId===_store.versionId)_store.installed.set(projectId, { filename: p.filename });
     btn.textContent = "Установлено \u2713";
     btn.className = "btn btn-ghost is-installed st-install";
     btn.disabled = true;
@@ -3237,16 +3301,15 @@ function bindStore() {
   };
   document.querySelectorAll("#storeKindTabs .chip").forEach((c) => c.addEventListener("click", () => { _store.favoritesOnly = false; $("storeFavToggle").classList.remove("active"); storeSetKind(c.dataset.kind); }));
   $("storeVersionSelect").addEventListener("change", () => { _store.versionId = $("storeVersionSelect").value; storeRenderContext(); storeSearch(true); });
-  $("storeQuery").addEventListener("input", debounce(() => storeSearch(true), 380));
+  $("storeQuery").addEventListener("input", debounce(() => {if(state.currentView==="store")storeSearch(true)}, 380));
   $("storeSort").addEventListener("change", () => storeSearch(true));
   $("storeCompat").addEventListener("change", () => { _store.compat = $("storeCompat").checked; storeSearch(true); });
-  $("storeMore").addEventListener("click", () => storeSearch(false));
+  $("storeMore").onclick=()=>storeSearch(!_store.items.length);
+  $("storePrev").onclick=()=>showStorePage(_store.page-1);
+  $("storeNext").onclick=()=>showStorePage(_store.page+1);
   $("storeFavToggle").addEventListener("click", () => { _store.favoritesOnly = !_store.favoritesOnly; $("storeFavToggle").classList.toggle("active", _store.favoritesOnly); storeSearch(true); });
   $("storeFolderBtn").addEventListener("click", () => { if (_store.versionId) state.api.open_content_folder(_store.versionId, _store.kind); });
-  $("storeScroll").addEventListener("scroll", (e) => {
-    const el = e.target;
-    if (!_store.favoritesOnly && el.scrollTop + el.clientHeight > el.scrollHeight - 300 && _store.offset < _store.total) storeSearch(false);
-  });
+
   $("storeDetailClose").addEventListener("click", () => $("storeDetailModal").classList.add("hidden"));
   $("storeDetailModal").addEventListener("click", (e) => { if (e.target.id === "storeDetailModal") $("storeDetailModal").classList.add("hidden"); });
 }

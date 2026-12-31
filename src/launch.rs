@@ -160,11 +160,22 @@ pub fn args(p: &V) -> Result<V> {
     if custom {
         features["has_custom_resolution"] = json!(true)
     }
-    let vars = json!({"auth_player_name":acc["username"],"auth_uuid":acc["uuid"],"auth_access_token":"0",
-        "auth_session":"0","version_name":opt["version_id"],"version_type":"NexusMC","user_type":"msa",
+    let token = p["session"].as_str().unwrap_or("0");
+    let legacy = if p["session"].is_string() {
+        format!("token:{token}:{}", text(&acc["uuid"]).replace('-', ""))
+    } else {
+        "0".into()
+    };
+    let user_type = if p["session"].is_string() {
+        "mojang"
+    } else {
+        "msa"
+    };
+    let vars = json!({"auth_player_name":acc["username"],"auth_uuid":acc["uuid"],"auth_access_token":token,
+        "auth_session":legacy,"version_name":opt["version_id"],"version_type":"NexusMC","user_type":user_type,
         "user_properties":"{}","game_directory":instance,"library_directory":libs,"classpath_separator":";",
         "classpath":cp,"natives_directory":natives,"assets_root":root.join("assets"),"assets_index_name":p["index"],
-        "game_assets":p["game_assets"],"launcher_name":"NexusMC","launcher_version":"2.0","clientid":"-","auth_xuid":"-",
+        "game_assets":p["game_assets"],"launcher_name":"NexusMC","launcher_version":env!("CARGO_PKG_VERSION"),"clientid":"-","auth_xuid":"-",
         "quickPlayMultiplayer":server,"quickPlayPath":quick,"resolution_width":width,"resolution_height":height});
     let sub = |s: &str| -> String {
         let mut out = s.to_string();

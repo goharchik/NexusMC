@@ -196,6 +196,7 @@ impl App {
     ) -> Result<V> {
         let id = text(&p["id"]);
         let mc = text(&p["mc_version"]);
+        let session = self.ely_session(acc)?;
         let dir = self.dir(id)?;
         let mut config = self.snapshot()["config"].clone();
         for key in ["update_client", "close_on_launch", "smooth_game"] {
@@ -234,6 +235,7 @@ impl App {
         let cfg = self.root.join("assets/log_configs/nexusmc-log4j2.xml");
         write(&cfg, include_bytes!("log4j.xml"))?;
         if started.is_some()
+            && session.is_none()
             && let Err(e) = self.apply_skin(p, acc)
         {
             self.event("skin_warning", json!({"message":e.to_string()}))
@@ -255,9 +257,12 @@ impl App {
                 .collect::<Vec<_>>()
         );
         let data = launch::args(
-            &json!({"root":self.root,"instance":dir,"index":index,"game_assets":assets,"options":opt,"account":acc,"log_config":cfg}),
+            &json!({"root":self.root,"instance":dir,"index":index,"game_assets":assets,"options":opt,"account":acc,"session":session,"log_config":cfg}),
         )?;
         let mut args = list(&data["args"][0]).to_vec();
+        if session.is_some() {
+            args.insert(0, json!(self.ely_agent()?));
+        }
         if let Some((host, port)) = game_proxy(text(&config["game_socks5"]))? {
             args.push(json!(format!("-DsocksProxyHost={host}")));
             args.push(json!(format!("-DsocksProxyPort={port}")));
@@ -293,7 +298,13 @@ impl App {
                 }
                 let mut lines = vec![];
                 for raw in list(&msg["lines"]) {
-                    let line = text(raw);
+                    let filtered;
+                    let line = if let Some(token) = session.as_deref() {
+                        filtered = text(raw).replace(token, "[Ely.by]");
+                        filtered.as_str()
+                    } else {
+                        text(raw)
+                    };
                     let _ = writeln!(writer, "{line}");
                     let lower = line.to_lowercase();
                     let level = if lower.contains("error") || lower.contains("exception") {

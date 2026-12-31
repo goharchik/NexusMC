@@ -13,6 +13,28 @@ pub use std::{
 };
 use tao::event_loop::EventLoopProxy;
 use uuid::Uuid;
+fn memory() -> Result<V> {
+    use windows_sys::Win32::System::SystemInformation::{
+        GetPhysicallyInstalledSystemMemory, GlobalMemoryStatusEx, MEMORYSTATUSEX,
+    };
+    let mut status = MEMORYSTATUSEX {
+        dwLength: std::mem::size_of::<MEMORYSTATUSEX>() as u32,
+        ..unsafe { std::mem::zeroed() }
+    };
+    ensure!(
+        unsafe { GlobalMemoryStatusEx(&mut status) } != 0,
+        "Не удалось определить объём ОЗУ"
+    );
+    let mut kb = 0;
+    let installed = if unsafe { GetPhysicallyInstalledSystemMemory(&mut kb) } != 0 {
+        kb / 1024
+    } else {
+        status.ullTotalPhys / 1048576
+    };
+    Ok(
+        json!({"installed":installed,"total":status.ullTotalPhys/1048576,"available":status.ullAvailPhys/1048576}),
+    )
+}
 pub fn uid() -> String {
     Uuid::new_v4().to_string()
 }
@@ -95,6 +117,7 @@ impl DeveloperSession {
     }
 }
 pub struct App {
+    pub ely_sessions: Mutex<std::collections::HashMap<String, String>>,
     pub developer: Mutex<DeveloperSession>,
     pub root: PathBuf,
     pub state: Mutex<V>,
@@ -191,6 +214,7 @@ impl App {
             proxy,
             http,
             active: Default::default(),
+            ely_sessions: Default::default(),
             developer: Default::default(),
             bundle_file: Default::default(),
             catalog: Default::default(),
@@ -278,6 +302,8 @@ impl App {
         let id = text(&a[0]);
         let s = self.snapshot();
         match m {
+            "ely_login" => self.ely_login(a),
+            "system_memory" => memory(),
             "developer_mode" => {
                 let mut dev = self.developer.lock().unwrap();
                 match id {
@@ -304,6 +330,7 @@ impl App {
                 let pack = crate::bundles::startup().is_some();
                 let mut boot = s;
                 boot["self_test"] = json!(std::env::args().any(|a| a == "--self-test"));
+                boot["memory"] = memory().unwrap_or(V::Null);
                 boot["release"] = crate::updates::current();
                 boot["app_version"] = json!(env!("CARGO_PKG_VERSION"));
                 boot["open_bundle"] = json!(pack);
@@ -531,6 +558,7 @@ impl App {
                                 rows.push(json!({"id":key,"type":"offline"}))
                             }
                             let x = rows.iter_mut().find(|r| r["id"] == key).unwrap();
+                            ensure!(x["type"] != "ely", "Ник Ely.by меняется на сайте");
                             x["username"] = json!(name);
                             x["uuid"] = json!(
                                 Uuid::new_v3(
@@ -548,6 +576,7 @@ impl App {
                     Ok(())
                 })?;
                 if m == "delete_account" {
+                    self.ely_sessions.lock().unwrap().remove(id);
                     remove(&file(&self.root.join("skins"), &format!("{id}.png"))?)?
                 }
                 Ok(json!({"ok":true,"account":result}))
